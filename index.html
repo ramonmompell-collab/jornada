@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La jornada de Tomás</title>
+<meta name="claude:search" content="Aplicación personal de organización diaria en español, pensada para el móvil. Propone un plan del día con puntos, niveles, insignias y un reto de preguntas, una agenda semanal y mensual, planes de senderismo, cultura y gastronomía cercanos, seguimiento de gimnasio y jardín, series ya terminadas, y lleva las cuentas y los precios de una casa de alquiler vacacional. Incluye chiste y curiosidad del día y acceso a titulares. Aspecto sobrio y corporativo, con varias paletas de color a elegir y ajustes personales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Idea: aplicación de gestión privada. Superficies blancas con sombra suave, una portada oscura
+   del color de la casa y un único acento. La paleta la elige quien la usa (Ajustes). */
+:root{
+  --paper:#F3F5F9; --card:#FFFFFF; --ink:#0F1B2D; --muted:#5D6A7E; --line:#DFE5EE;
+  --accent:#1F4E8C; --accent-ink:#FFFFFF; --wash:#E6EEF8; --amber:#A8650A; --good:#177245; --bad:#B4382A;
+  --hero:#0F2742; --hero-ink:#F3F6FA; --hero-mut:rgba(243,246,250,.64); --hero-acc:#8EC1F5; --hero-line:rgba(255,255,255,.18);
+  --shadow:0 1px 2px rgba(15,27,45,.05),0 10px 26px -14px rgba(15,27,45,.22);
+  --display:"Manrope",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --body:"Manrope",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding:env(safe-area-inset-top) 0 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px calc(100px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:26px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-family:var(--display);font-weight:800;font-size:32px;line-height:1.1;letter-spacing:-.025em}
+h1 em{font-style:normal;color:var(--accent)}
+h2{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.2;letter-spacing:-.01em}
+h3{font-weight:700;font-size:16px}
+.plan h3{font-size:19px;line-height:1.25;letter-spacing:-.01em}
+p{margin:0}
+.lab{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.sec{display:flex;flex-direction:column;gap:14px}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sechead h2::before{content:"";display:inline-block;width:4px;height:17px;border-radius:2px;background:var(--accent);margin-right:10px;vertical-align:-2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;gap:12px;align-items:center}
+
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;min-height:44px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{padding:7px 12px;min-height:36px;font-size:14px;border-radius:10px}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn:active{transform:translateY(1px)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:38px;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 9px;white-space:nowrap;background:var(--paper);color:var(--muted)}
+.pill.good{color:var(--good)} .pill.warn{color:var(--amber)} .pill.bad{color:var(--bad)} .pill.acc{color:var(--accent);background:var(--wash)}
+
+.tl{list-style:none;margin:0;padding:4px 16px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.tl li{display:grid;grid-template-columns:52px 1fr 40px;gap:10px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.tl li:last-child{border-bottom:0}
+.tl .h{font-family:var(--mono);font-size:14px;color:var(--accent);padding-top:2px}
+.tl .t{font-weight:700}
+.tl li.ok .t{text-decoration:line-through;color:var(--muted)}
+.tl li.next .t{color:var(--accent)}
+.chk{width:38px;height:38px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);display:grid;place-items:center;padding:0}
+.chk svg{opacity:0}
+.chk[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chk[aria-pressed="true"] svg{opacity:1}
+
+.quote{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.4;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.fact{background:var(--wash);border-left:4px solid var(--accent);border-radius:12px;padding:16px}
+.clocks{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);background:var(--card);border-radius:16px;box-shadow:var(--shadow)}
+.clocks>div{padding:12px;border-right:1px solid var(--line);min-width:0}
+.clocks>div:last-child{border-right:0}
+.clocks .v{font-family:var(--mono);font-size:20px;font-variant-numeric:tabular-nums}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.links a{display:block;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600}
+.links a span{display:block}
+.news{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.news .t{font-weight:700}
+
+.plan{display:flex;flex-direction:column;gap:9px}
+.plan .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.plan .meta b{color:var(--ink);font-weight:700}
+.plan.done{opacity:.7}
+.card.feat{border:2px solid var(--accent)}
+.escala{height:6px;border-radius:3px;position:relative;background:var(--paper);flex:1}
+.escala i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:3px}
+.sh{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center}
+.mono{width:52px;height:64px;background-color:var(--hero);color:var(--hero-acc);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:19px;border-radius:12px}
+
+.kpis{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.kpis>div{padding:13px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.kpis>div:nth-child(2n){border-right:0}
+.kpis>div:nth-last-child(-n+2){border-bottom:0}
+.kpis .v{font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpis .v.pos{color:var(--good)} .kpis .v.neg{color:var(--bad)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.days>div{text-align:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 0;font-size:13px;font-weight:700;color:var(--muted)}
+.days>div.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.days>div.hoy{border-color:var(--accent);color:var(--ink)}
+.days>div.on.hoy{color:var(--accent-ink)}
+.bars{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:92px}
+.bars>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.bars i{display:block;width:100%;background:var(--wash);border-radius:6px 6px 0 0;min-height:3px}
+.bars i.hit{background:var(--accent)}
+.bars span{font-family:var(--mono);font-size:10px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 8px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right;padding-right:0}
+.scroll{overflow-x:auto}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .full{grid-column:1/-1}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f input,.f select,.f textarea{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+.f textarea{min-height:90px;font-family:var(--mono);font-size:12px}
+.f input[type=color]{padding:4px;height:48px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;padding:9px;min-height:40px;border-radius:9px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.price{width:84px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 8px;text-align:right;font-family:var(--mono)}
+.note{background:var(--wash);border-radius:12px;padding:12px 14px;font-size:14px}
+.note.warn{background:transparent;border:1px dashed var(--amber)}
+ul.plain{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.task{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center}
+svg.chart text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+details{border:1px solid var(--line);border-radius:16px;background:var(--card)}
+summary{padding:14px 16px;font-weight:700;cursor:pointer}
+details>.in{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+
+/* Portada */
+.hero{background-color:var(--hero);background-image:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.13),transparent 60%);color:var(--hero-ink);border-radius:22px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 22px 36px -22px var(--hero)}
+.hero h1 em{color:var(--hero-acc)}
+.hero .lab{color:var(--hero-mut)}
+.hero svg.sol text{font-family:var(--mono);font-size:9px;letter-spacing:.06em;fill:var(--hero-mut)}
+.hero .foot{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;border-top:1px solid var(--hero-line);padding-top:16px}
+.icon{width:38px;height:38px;border-radius:50%;border:1px solid var(--hero-line);background:rgba(255,255,255,.06);color:var(--hero-ink);display:grid;place-items:center;padding:0}
+.ring{position:relative;width:84px;height:84px}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-weight:500;font-size:20px}
+.lvl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lvl .n{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em}
+.lvl .bar{height:6px;background:var(--hero-line);border-radius:3px;overflow:hidden}
+.lvl .bar i{display:block;height:100%;background:var(--hero-acc);border-radius:3px}
+.now{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.now .big{font-family:var(--display);font-weight:800;font-size:25px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.now .hh{font-family:var(--mono);color:var(--accent)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:13px 15px;min-height:50px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:600}
+.opt.ok{border-color:var(--good);color:var(--good)}
+.opt.ko{border-color:var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge{border:1px solid var(--line);border-radius:14px;padding:12px 4px;text-align:center;display:flex;flex-direction:column;gap:7px;align-items:center;color:var(--muted);font-size:11px;font-weight:600;line-height:1.2}
+.badge i{width:40px;height:40px;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px}
+.badge.on{color:var(--ink);background:var(--card);box-shadow:var(--shadow)}
+.badge.on i{border:0;background-color:var(--hero);color:var(--hero-acc)}
+.carr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 14px;scrollbar-width:none}
+.carr::-webkit-scrollbar{display:none}
+.carr>*{flex:0 0 84%;scroll-snap-align:center;min-width:0}
+.wk{display:grid;grid-template-columns:54px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.wk:last-child{border-bottom:0}
+.wk .dd{text-align:center;border:1px solid var(--line);border-radius:14px;padding:8px 0;align-self:start;background:var(--card)}
+.wk .dd b{display:block;font-family:var(--display);font-weight:800;font-size:22px;line-height:1.1}
+.wk.hoy .dd{background-color:var(--hero);color:var(--hero-ink);border-color:var(--hero)}
+.wk.hoy .dd .lab{color:var(--hero-mut)}
+.wk .it{display:grid;grid-template-columns:48px 1fr;gap:6px;font-size:14px;padding:2px 0}
+.wk .it .num{color:var(--accent)}
+.wk .it.ok{text-decoration:line-through;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .hd{text-align:center}
+.cal button{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:58px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.cal button b{font-weight:700;font-size:13px}
+.cal button span{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.06em}
+.cal button.hoy{border:2px solid var(--accent)}
+.cal button.sel{background-color:var(--hero);color:var(--hero-ink);border-color:var(--hero)}
+.cal button.sel span{color:var(--hero-acc)}
+.cal button.pas{opacity:.55}
+.ley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.ley b{font-family:var(--mono);color:var(--accent);font-weight:500}
+.sws{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sw{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;font-weight:700;font-size:14px}
+.sw[aria-pressed="true"]{border:2px solid var(--accent);padding:9px}
+.sw i{display:flex;height:30px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.sw i b{flex:1}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5;box-shadow:0 -8px 24px -18px rgba(0,0,0,.35)}
+nav .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 2px 8px;text-decoration:none;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.02em}
+nav a[aria-current="page"]{color:var(--accent)}
+nav svg{width:23px;height:23px}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:9;max-width:90vw}
+@media (prefers-reduced-motion:no-preference){
+  .wrap.enter>*{animation:in .35s ease both}
+  @keyframes in{from{transform:translateY(6px)}to{transform:none}}
+  .chk[aria-pressed="true"] svg{animation:pop .28s ease}
+  @keyframes pop{from{transform:scale(.2)}60%{transform:scale(1.3)}to{transform:none}}
+}
+</style>
+</head>
+<body>
+<main class="wrap" id="view"></main>
+<nav aria-label="Secciones"><div class="in" id="nav"></div></nav>
+<div id="toast" class="toast" hidden role="status"></div>
+
+<script>
+"use strict";
+/* ============ Contenido ============ */
+const CHISTES=[
+"—Doctor, veo elefantes azules por todas partes.\n—¿Ha visto ya a un psicólogo?\n—No, solo elefantes azules.",
+"Para el optimista el vaso está medio lleno. Para el pesimista, medio vacío. Para el ingeniero, el vaso es el doble de grande de lo necesario.",
+"—¿Cuál es la diferencia entre un ingeniero y Dios?\n—Que Dios no se cree ingeniero.",
+"—Camarero, este filete tiene muchos nervios.\n—Normal, señor: es la primera vez que se lo comen.",
+"Hay 10 tipos de personas: las que entienden binario y las que no.",
+"—¿Qué le dice un jardinero a otro?\n—Nos vemos cuando podamos.",
+"—Doctor, ¿qué puedo hacer para adelgazar?\n—Mueva la cabeza de izquierda a derecha.\n—¿Cuántas veces?\n—Cada vez que le ofrezcan comida.",
+"Me apunté al gimnasio hace un mes y no he notado nada. Mañana voy en persona a ver qué pasa.",
+"—¿Nivel de inglés?\n—Alto.\n—Traduzca «fiesta».\n—Party.\n—Úselo en una frase.\n—Ayer me party la cara con la bici.\n—Contratado.",
+"—¿El capitán?\n—Por babor.\n—Por babor, ¿el capitán?",
+"Un jubilado a otro:\n—¿Tú qué haces todo el día?\n—Nada.\n—¿Y cómo sabes cuándo has terminado?",
+"Tengo una memoria excelente. Solo me fallan tres cosas: los nombres, las caras… y la tercera no me acuerdo.",
+"—¿Qué hace una abeja en el gimnasio?\n—Zumba.",
+"—Papá, ¿qué se siente al tener un hijo tan guapo?\n—No sé, hijo. Pregúntale a tu abuelo.",
+"La teoría es cuando se sabe todo y nada funciona. La práctica es cuando todo funciona y nadie sabe por qué. Aquí combinamos ambas: nada funciona y nadie sabe por qué.",
+"—¿Cuántos economistas hacen falta para cambiar una bombilla?\n—Ninguno. Si hiciera falta cambiarla, el mercado ya lo habría hecho.",
+"Un economista es un experto que mañana sabrá explicar por qué lo que predijo ayer no ha ocurrido hoy.",
+"—¿Sabes que mi hermano va en bicicleta desde los cuatro años?\n—Caramba, ya debe de estar lejos.",
+"—Camarero, ¿el pescado viene solo?\n—No, señor, se lo traigo yo.",
+"El dinero no da la felicidad, pero prefiero llorar en un chalet con jardín.",
+"—¿Qué le dice un techo a otro?\n—Techo de menos.",
+"—¿Cómo se despiden los químicos?\n—Ácido un placer.",
+"Dicen que la jardinería es más barata que la terapia. Y además te llevas tomates.",
+"Mi mujer me pidió que dejara de hacer el flamenco. Tuve que bajar la pierna.",
+"—¿Por qué los pájaros vuelan al sur en invierno?\n—Porque andando tardarían demasiado.",
+"Senderismo: el arte de comprarse un todoterreno para luego ir andando.",
+"—¿Qué tal la dieta?\n—Muy bien, ya he perdido tres semanas.",
+"El médico me ha dicho que haga más deporte. Desde ayer veo el fútbol de pie.",
+"Estadística: si yo me como un pollo y tú ninguno, nos hemos comido medio cada uno.",
+"Un ingeniero no se equivoca: descubre márgenes de mejora.",
+"—¿Tienes wifi?\n—Sí.\n—¿Y cuál es la clave?\n—Tener dinero y pagarlo.",
+"La jubilación es estupenda: no tengo ni un día libre.",
+"—Jefe, el cliente pregunta cuándo estará terminada la obra.\n—Dile que depende.\n—¿De qué?\n—De cuándo deje de preguntar.",
+"«Hacer predicciones es muy difícil, sobre todo cuando se refieren al futuro.» Se le atribuye al físico Niels Bohr, y sirve para cualquier telediario.",
+"—¿Qué hace un mudo bailando?\n—Una mudanza.",
+"—¿Cuál es el colmo de un electricista?\n—Que su mujer se llame Luz y sus hijos le sigan la corriente.",
+"—¿Cuál es el colmo de un jardinero?\n—Que su hija se llame Rosa y lo deje plantado.",
+"En Londres llueve, en Oslo nieva y en Sotogrande hay que regar. Cada uno lleva su cruz.",
+"He leído que el vino es malo para la salud. He decidido dejar de leer.",
+"Ayer empecé una serie tan buena que hoy la he terminado. El jardín puede dar fe: no lo he pisado.",
+"—Mamá, en el colegio me llaman despistado.\n—Niño, que tú vives en la casa de enfrente.",
+"—Buenas, ¿tienen libros sobre el cansancio?\n—Sí, pero están agotados."
+];
+const DATOS=[
+["Ingeniería","El mercado de abastos de Algeciras (1935), del ingeniero Eduardo Torroja, tuvo la mayor cúpula laminar de hormigón del mundo en su época: 47,6 m de luz con solo 9 cm de espesor."],
+["Geografía","El Estrecho de Gibraltar mide 14,4 km en su punto más angosto, entre la costa de Tarifa y Punta Cires, en Marruecos."],
+["Geología","Hace unos 5,3 millones de años el Mediterráneo se secó casi por completo. Volvió a llenarse cuando el Atlántico rompió por Gibraltar, en la llamada inundación zancliense."],
+["Naturaleza","El corcho se saca del alcornoque cada nueve años aproximadamente, y el árbol sigue vivo. Un alcornoque puede superar los 200 años y descorcharse unas quince veces."],
+["Ingeniería","Dentro del Peñón de Gibraltar hay más de 50 km de túneles: más longitud que todas las carreteras que tiene en superficie."],
+["Historia","San Roque la fundaron en 1706 los vecinos que dejaron Gibraltar tras la toma inglesa de 1704. De ahí su lema: «donde reside la de Gibraltar»."],
+["Historia","Carteia, junto al río Guadarranque, fue en el 171 a. C. la primera colonia latina fundada fuera de Italia."],
+["Gastronomía","El garum, la salsa de pescado fermentado que se fabricaba en Baelo Claudia (Bolonia), se exportaba a todo el Imperio romano y llegó a pagarse como un artículo de lujo."],
+["Local","Sotogrande nació en 1962, cuando el empresario Joseph McMicking compró cinco fincas junto a la desembocadura del Guadiaro para crear una urbanización residencial."],
+["Naturaleza","El pinsapo es un abeto superviviente de las glaciaciones. En el mundo solo crece de forma natural en Sierra Bermeja, la Sierra de las Nieves y Grazalema."],
+["Economía","El puerto de Algeciras es el primero de España por tráfico total: mueve más de 100 millones de toneladas al año."],
+["Ingeniería","La torre Eiffel crece hasta 15 cm en verano por la dilatación térmica del hierro."],
+["Ingeniería","La cúpula del Panteón de Roma (año 126) sigue siendo la mayor del mundo construida en hormigón sin armar: 43,3 m de diámetro."],
+["Ingeniería","El viaducto de Millau, en Francia, es más alto que la torre Eiffel: su mástil más alto alcanza los 343 m."],
+["Lengua","«Ingeniero» viene del latín ingenium, ingenio. La máquina vino después: primero fue el talento."],
+["Economía","El PIB lo ideó Simon Kuznets en 1934 para el Congreso de EE. UU., y él mismo avisó de que no servía para medir el bienestar de un país."],
+["Economía","El primer papel moneda del mundo circuló en China en el siglo XI, bajo la dinastía Song. Europa tardó seis siglos en imitarlo."],
+["Economía","La Bolsa de Ámsterdam, de 1602, se considera la primera bolsa moderna. Nació para negociar acciones de una sola empresa: la Compañía de las Indias Orientales."],
+["Economía","La peseta nació en 1868 y dejó de circular en 2002. Un euro se cambió por 166,386 pesetas, con los tres decimales."],
+["Economía","El real de a ocho español fue la primera moneda de uso mundial, aceptada de Manila a Boston. Se cree que el símbolo del dólar deriva de él."],
+["Deporte","El Recreativo de Huelva, fundado en 1889, es el club de fútbol más antiguo de España. Por eso lo llaman el Decano."],
+["Deporte","El maratón mide 42,195 km desde los Juegos de Londres de 1908: se alargó para que la salida estuviera en el castillo de Windsor y la meta frente al palco real."],
+["Deporte","El polo es uno de los deportes de equipo más antiguos que se conocen: se jugaba en Persia hace más de 2.000 años."],
+["Política","Las Cortes de León de 1188 están reconocidas por la UNESCO como el testimonio documental más antiguo del parlamentarismo europeo."],
+["Política","La Constitución de Cádiz se promulgó el 19 de marzo de 1812, día de San José. Por eso se la conoce como «la Pepa»."],
+["Política","«Izquierda» y «derecha» vienen de la Asamblea francesa de 1789: los partidarios del veto real se sentaron a la derecha del presidente y sus contrarios, a la izquierda."],
+["Economía","El fondo soberano de Noruega es el mayor del mundo y posee de media en torno al 1,5 % de todas las empresas cotizadas del planeta."],
+["Ingeniería","El metro de Londres, inaugurado en 1863, es el más antiguo del mundo. Sus primeros trenes eran de vapor."],
+["Ciencia","Un rayo calienta el aire a unos 30.000 °C, cinco veces la temperatura de la superficie del Sol."],
+["Ciencia","La miel no caduca. Se ha encontrado miel comestible en tumbas egipcias de hace más de 3.000 años."],
+["Naturaleza","Los pulpos tienen tres corazones y la sangre azul, porque transportan el oxígeno con cobre en vez de hierro."],
+["Jardín","El olor a tierra mojada tiene nombre: petricor. Lo produce la geosmina, una sustancia que liberan las bacterias del suelo."],
+["Gastronomía","Tomate, patata, maíz y pimiento llegaron de América. Antes de 1492 no había gazpacho rojo, ni tortilla de patatas, ni pimentón."],
+["Gastronomía","La almadraba con la que se pesca el atún rojo en el Estrecho es una técnica de origen fenicio, con unos 3.000 años de historia."],
+["Ciencia","El GPS tiene que corregir la relatividad de Einstein: los relojes de los satélites adelantan 38 microsegundos al día. Sin esa corrección, el error crecería unos 10 km diarios."],
+["Ciencia","La Estación Espacial Internacional da una vuelta a la Tierra cada 90 minutos. Sus tripulantes ven 16 amaneceres al día."],
+["Ingeniería","El puente romano de Alcántara, terminado hacia el año 106, sigue abierto al tráfico casi dos mil años después."],
+["Ingeniería","El acueducto de Segovia se sostiene sin una gota de argamasa: más de 20.000 sillares de granito encajados por su propio peso."],
+["Ingeniería","En el canal de Panamá los barcos suben 26 m sobre el nivel del mar. Las esclusas se llenan solo por gravedad, sin una sola bomba."],
+["Ingeniería","El túnel bajo el Estrecho de Gibraltar se estudia oficialmente desde 1981, cuando España y Marruecos crearon sendas sociedades para proyectarlo."],
+["Naturaleza","Los macacos de Gibraltar son los únicos monos que viven en libertad en Europa."],
+["Economía","En la hiperinflación alemana de 1923 una barra de pan llegó a costar 200.000 millones de marcos."],
+["Deporte","Miguel Induráin fue el primer ciclista en ganar cinco Tours de Francia consecutivos, de 1991 a 1995."],
+["Local","Tarifa está más al sur que las ciudades de Argel y Túnez. Es el punto más meridional de la Europa continental."],
+["Ciencia","Los plátanos son ligeramente radiactivos por su potasio. Haría falta comer millones de una sentada para notarlo."]
+];
+// km y minutos aproximados en coche desde Sotogrande
+const PLANES=[
+{id:"gr92",kmp:6,c:"sendero",n:"Sendero litoral GR-92",l:"Sotogrande",km:3,min:5,q:1,x:"Hasta 13 km · fácil",d:"El tramo Punta Chullera–La Alcaidesa pasa por la puerta de casa. Se puede hacer por partes: la desembocadura del Guadiaro y la playa hacia Torrecarbonera son las más agradecidas.",m:"Playa de Sotogrande"},
+{id:"pinar",kmp:5,c:"sendero",n:"Pinar del Rey",l:"San Roque",km:18,min:20,q:1,x:"Circulares de 2 a 11 km · fácil",d:"Pinar plantado en 1800 para dar madera a la Armada. Senderos señalizados, sombra todo el año y merenderos. Perfecto para una mañana corta.",m:"Pinar del Rey San Roque"},
+{id:"palmones",kmp:3,c:"sendero",n:"Marismas del río Palmones",l:"Palmones",km:25,min:25,q:1,x:"Paseo llano · observatorio de aves",d:"Paraje natural con espátulas, flamencos y águilas pescadoras. Se combina bien con una visita a la casa y una comida de pescado.",m:"Paraje Natural Marismas del Río Palmones"},
+{id:"castellar",kmp:4.5,c:"sendero",n:"Castellar Viejo y su castillo",l:"Castellar de la Frontera",km:30,min:35,q:1,x:"Rutas de 4 a 5 km · fácil",d:"Un pueblo entero dentro de una fortaleza nazarí, sobre el embalse del Guadarranque. Paseo por el recinto y sendero por la dehesa.",m:"Castillo de Castellar de la Frontera"},
+{id:"miel",kmp:5,c:"sendero",n:"Río de la Miel",l:"Algeciras",km:35,min:35,q:0,x:"Unos 5 km ida y vuelta · moderado",d:"Bosque de niebla, antiguos molinos harineros y una cascada al final. De lo mejor de Los Alcornocales, y fresco incluso en verano.",m:"Sendero Río de la Miel Algeciras"},
+{id:"jimena",kmp:5,c:"sendero",n:"Castillo de Jimena y el Hozgarganta",l:"Jimena de la Frontera",km:38,min:40,q:1,x:"3 a 7 km · fácil",d:"Subida al castillo y paseo junto al Hozgarganta, uno de los últimos ríos sin embalses de Andalucía.",m:"Castillo de Jimena de la Frontera"},
+{id:"bermeja",kmp:3,c:"sendero",n:"Los Reales de Sierra Bermeja",l:"Estepona",km:45,min:55,q:1,x:"Paseo de los Pinsapos · corto · 1.400 m de altitud",d:"El único pinsapar del mundo sobre roca peridotita. Desde el mirador, en día claro, se ve África. La carretera de subida tiene curvas: sin prisa.",m:"Paraje Natural Los Reales de Sierra Bermeja"},
+{id:"senda",kmp:5,c:"sendero",n:"Senda Litoral de Estepona",l:"Estepona",km:35,min:30,q:1,x:"Llano · la distancia que apetezca",d:"Pasarelas de madera junto al mar. Paseo sin desnivel para rematar con unas tapas en el casco antiguo.",m:"Senda Litoral Estepona"},
+{id:"steps",kmp:1.5,c:"sendero",n:"Mediterranean Steps",l:"Gibraltar",km:22,min:30,q:0,x:"1,5 km · exigente · llevar DNI",d:"Escalones tallados en la cara este del Peñón hasta los 420 m. Corto pero serio: mejor en un día sin levante y con calzado de montaña.",m:"Mediterranean Steps Gibraltar"},
+{id:"carteia",c:"cultura",n:"Ciudad romana de Carteia",l:"San Roque",km:17,min:20,q:1,x:"Visita de 1 h · entrada gratuita",d:"La primera colonia latina fuera de Italia: foro, termas y factoría de salazones, rodeados hoy por la refinería. Consulta el horario antes de ir.",m:"Enclave Arqueológico de Carteia"},
+{id:"sanroque",c:"cultura",n:"Casco histórico de San Roque",l:"San Roque",km:12,min:15,q:1,x:"Paseo de 1 h",d:"Conjunto histórico-artístico con vistas a la bahía. Mirador de los Cañones, iglesia de Santa María la Coronada y el museo municipal con piezas de Carteia.",m:"Plaza de Armas San Roque"},
+{id:"torroja",c:"cultura",n:"Mercado Ingeniero Torroja",l:"Algeciras",km:30,min:30,q:1,x:"Mañanas de lunes a sábado",d:"Para un ingeniero es parada obligada: la cúpula laminar de Eduardo Torroja, 47,6 m de luz con 9 cm de hormigón. Y de paso se compra el pescado.",m:"Mercado de Abastos Ingeniero Torroja Algeciras"},
+{id:"tuneles",c:"cultura",n:"Túneles del Gran Asedio",l:"Gibraltar",km:22,min:30,q:1,x:"Medio día · llevar DNI",d:"Galerías excavadas a mano en 1782 y ampliadas en la Segunda Guerra Mundial. Ingeniería militar pura dentro de la roca.",m:"Great Siege Tunnels Gibraltar"},
+{id:"estepona",c:"cultura",n:"Orquidario y ruta de murales",l:"Estepona",km:35,min:30,q:1,x:"2 h",d:"Más de mil especies de orquídeas bajo una cúpula de vidrio, y medio centenar de murales gigantes repartidos por la ciudad.",m:"Orquidario de Estepona"},
+{id:"tarifa",c:"cultura",n:"Castillo de Guzmán el Bueno",l:"Tarifa",km:50,min:45,q:1,x:"Medio día",d:"Fortaleza califal del siglo X frente a África. Se puede completar con una salida en barco a ver delfines y calderones en el Estrecho.",m:"Castillo de Guzmán el Bueno Tarifa"},
+{id:"ralli",c:"cultura",n:"Museo Ralli",l:"Marbella",km:60,min:45,q:1,x:"1 h 30 · entrada gratuita",d:"Arte latinoamericano y europeo del siglo XX, con obra de Dalí, Miró y Chagall. Tranquilo y bien montado. Es el límite de distancia: mejor en un día con poco tráfico.",m:"Museo Ralli Marbella"},
+{id:"grabado",c:"cultura",n:"Museo del Grabado y casco antiguo",l:"Marbella",km:62,min:50,q:1,x:"Medio día",d:"Picasso, Miró y Tàpies en un antiguo hospital del siglo XVI, a dos calles de la plaza de los Naranjos.",m:"Museo del Grabado Español Contemporáneo Marbella"},
+{id:"baelo",c:"cultura",n:"Baelo Claudia",l:"Bolonia",km:70,min:65,q:1,x:"Día completo · un poco más lejos",d:"Ciudad romana completa a pie de playa: teatro, foro, acueductos y la fábrica de garum. Queda algo más allá de lo habitual; merece una excepción al año.",m:"Conjunto Arqueológico Baelo Claudia"},
+{id:"polo",c:"cultura",n:"Polo en Santa María Polo Club",l:"Sotogrande",km:5,min:8,q:1,x:"Julio y agosto · tardes",d:"El torneo internacional de verano se juega al lado de casa. Muchas tardes la entrada es libre y hay buen ambiente.",m:"Santa María Polo Club Sotogrande"},
+{id:"estuario",kmp:2,c:"sendero",n:"Estuario del Guadiaro",l:"Sotogrande",km:3,min:5,q:1,x:"Pasarela de 2 km · llano",d:"Paraje natural a cinco minutos de casa: pasarela de madera, observatorio de aves y la desembocadura al fondo. El paseo perfecto para un día sin ganas de coche.",m:"Paraje Natural Estuario del Río Guadiaro"},
+{id:"carbonera",kmp:4,c:"sendero",n:"Faro de Torre Carbonera",l:"La Alcaidesa",km:12,min:15,q:1,x:"4 km · fácil",d:"Paseo por la playa y las dunas hasta el faro, con el Peñón de frente todo el camino.",m:"Faro de Torre Carbonera Alcaidesa"},
+{id:"carnero",kmp:3,c:"sendero",n:"Faro de Punta Carnero",l:"Algeciras",km:38,min:40,q:1,x:"3 km · fácil",d:"Desde la playa de Getares hasta el faro: los barcos del Estrecho pasan en fila y África queda enfrente.",m:"Faro de Punta Carnero Algeciras"},
+{id:"casares",c:"cultura",n:"Casares, pueblo blanco",l:"Casares",km:28,min:35,q:1,x:"Medio día",d:"Casas colgadas de un tajo, castillo árabe en lo alto y buitres planeando a la altura de los ojos. Cuna de Blas Infante.",m:"Casares Málaga mirador"},
+{id:"almoraima",c:"cultura",n:"Finca La Almoraima",l:"Castellar de la Frontera",km:25,min:25,q:1,x:"Visita con reserva",d:"Uno de los mayores latifundios de Europa, con un convento del siglo XVII en mitad del alcornocal. Organizan visitas a la saca del corcho en verano.",m:"La Almoraima Castellar de la Frontera"},
+{id:"cetaceos",c:"cultura",n:"Avistamiento de cetáceos",l:"Tarifa",km:50,min:45,q:1,x:"Salida de 2 h · de abril a octubre",d:"Delfines, calderones y, en verano, orcas tras el atún. Las salidas llevan biólogos a bordo que explican lo que se ve.",m:"avistamiento cetáceos Tarifa puerto"},
+{id:"terraza",c:"gastro",n:"La Terraza",l:"Guadiaro",km:5,min:8,q:1,x:"Mediterránea con toques de fusión",d:"En el pueblo de Guadiaro, a un paso de casa. Reserva por teléfono.",m:"Restaurante La Terraza Guadiaro"},
+{id:"limon",c:"gastro",n:"Bahía Limón",l:"Torreguadiaro",km:6,min:8,q:1,x:"Chiringuito · en temporada",d:"Con los pies casi en la arena de Torreguadiaro. Para un pescado sin ceremonia y sobremesa larga.",m:"Bahía Limón Torreguadiaro"},
+{id:"mane",c:"gastro",n:"Casa Mané",l:"Palmones",km:25,min:25,q:1,x:"Pescado y marisco · Bib Gourmand de la Guía Michelin",d:"Cabaña de madera junto a la playa, con vistas al Peñón. Negocio familiar. Hay que reservar: se llena casi a diario.",m:"Casa Mané Palmones"},
+{id:"copo",c:"gastro",n:"Mesón El Copo",l:"Palmones",km:25,min:25,q:1,x:"Marisco y pescado de la bahía",d:"Un clásico de Palmones con vivero propio. Buena excusa para pasar a revisar la casa y quedarse a comer.",m:"Mesón El Copo Palmones"},
+{id:"bodeguita",c:"gastro",n:"Bodeguita El Puerto",l:"Puerto de Sotogrande",km:4,min:6,q:1,x:"Pescado y tapas",d:"En el puerto deportivo, para un almuerzo sin coger carretera. Los clientes destacan el pescado.",m:"Bodeguita El Puerto Sotogrande"},
+{id:"guadarnes",c:"gastro",n:"Mesón El Guadarnés",l:"San Roque",km:12,min:15,q:1,x:"Cocina tradicional",d:"De los mejor valorados del municipio. Buen plan después del paseo por el casco histórico.",m:"Mesón El Guadarnés San Roque"},
+{id:"bucintoro",c:"gastro",n:"Bucintoro",l:"San Roque",km:12,min:15,q:1,x:"Italiano",d:"Cocina italiana cuidada, con cientos de opiniones muy altas. Para una cena distinta con Carmen.",m:"Bucintoro San Roque"},
+{id:"mercadillo",c:"gastro",n:"Mercadillo del puerto",l:"Puerto de Sotogrande",km:4,min:6,q:1,x:"Domingos por la mañana",d:"Puestos de artesanía y producto local junto a los pantalanes, con aperitivo en cualquier terraza. Confirma el horario fuera de temporada.",m:"Mercadillo Sotogrande Ribera del Marlin"},
+{id:"atun",c:"gastro",n:"Atún rojo de almadraba",l:"Tarifa",km:50,min:45,q:1,x:"De mayo a junio",d:"En temporada de levantá, los restaurantes de Tarifa montan cartas enteras alrededor del atún. Una comida para apuntar en el calendario.",m:"restaurantes atún rojo Tarifa"},
+{id:"tapasest",c:"gastro",n:"Tapas por el casco antiguo",l:"Estepona",km:35,min:30,q:1,x:"Tarde-noche",d:"Calles blancas llenas de macetas y bares de toda la vida alrededor de la plaza de las Flores.",m:"Plaza de las Flores Estepona"}
+];
+const CATS={sendero:"Senderismo",cultura:"Cultura",gastro:"Gastronomía"};
+// Todas concluidas. La plataforma es la habitual en España y puede cambiar.
+const SERIES=[
+["chernobyl","Chernobyl","2019","Miniserie · 5 episodios","HBO Max","La anatomía de un fallo de ingeniería y de quienes lo taparon. Imprescindible para un ingeniero."],
+["bb","Breaking Bad","2008–2013","5 temporadas","Netflix","Un profesor de química convertido en fabricante. Probablemente el mejor final de la televisión."],
+["bcs","Better Call Saul","2015–2022","6 temporadas","Netflix","La precuela, más pausada y para muchos todavía mejor."],
+["sopranos","Los Soprano","1999–2007","6 temporadas","HBO Max","La serie que cambió la televisión. Familia, negocios y diván."],
+["wire","The Wire","2002–2008","5 temporadas","HBO Max","Baltimore visto como un sistema: policía, puerto, política, escuela y prensa."],
+["succession","Succession","2018–2023","4 temporadas","HBO Max","Una familia se disputa un imperio de medios. Economía, poder y humor negro."],
+["bob","Hermanos de sangre","2001","Miniserie · 10 episodios","HBO Max","La Compañía Easy desde Normandía hasta el Nido del Águila."],
+["westwing","El ala oeste de la Casa Blanca","1999–2006","7 temporadas","HBO Max","Política con diálogos rápidos e idealismo. Para quien sigue la actualidad."],
+["newsroom","The Newsroom","2012–2014","3 temporadas","HBO Max","Cómo se hace un informativo, con noticias reales de fondo."],
+["borgen","Borgen","2010–2022","4 temporadas","Netflix","La primera ministra danesa y sus pactos. Política europea sin adornos."],
+["crown","The Crown","2016–2023","6 temporadas","Netflix","Setenta años de historia británica desde Buckingham."],
+["peaky","Peaky Blinders","2013–2022","6 temporadas","Netflix","Birmingham, años veinte. Gánsteres con mucha clase."],
+["narcos","Narcos","2015–2017","3 temporadas","Netflix","El auge y la caída de los cárteles colombianos."],
+["dark","Dark","2017–2020","3 temporadas","Netflix","Viajes en el tiempo con lógica alemana. Conviene tomar notas."],
+["ozark","Ozark","2017–2022","4 temporadas","Netflix","Un asesor financiero blanquea dinero en un lago de Misuri."],
+["gambito","Gambito de dama","2020","Miniserie · 7 episodios","Netflix","Ajedrez, Guerra Fría y un personaje inolvidable."],
+["houseofcards","House of Cards","2013–2018","6 temporadas","Netflix","Washington sin escrúpulos. Las primeras temporadas, sobresalientes."],
+["farina","Fariña","2018","Miniserie · 10 episodios","Netflix","El narcotráfico gallego de los ochenta, basada en el libro de Nacho Carretero."],
+["papel","La casa de papel","2017–2021","5 partes","Netflix","El atraco a la Fábrica de Moneda. Entretenimiento sin pausa."],
+["patria","Patria","2020","Miniserie · 8 episodios","HBO Max","Dos familias vascas separadas por el terrorismo. La novela de Aramburu, muy bien llevada."],
+["antidisturbios","Antidisturbios","2020","Miniserie · 6 episodios","Movistar Plus+","Un desahucio que se tuerce y destapa una trama mayor. De Rodrigo Sorogoyen."],
+["crematorio","Crematorio","2011","Miniserie · 8 episodios","Movistar Plus+","Corrupción urbanística en la costa levantina. Sigue siendo de lo mejor hecho en España."],
+["hierro","Hierro","2019–2021","2 temporadas","Movistar Plus+","Una jueza en la isla de El Hierro. Intriga sobria y buen paisaje."],
+["mdt","El Ministerio del Tiempo","2015–2020","4 temporadas","RTVE Play","Funcionarios que vigilan la historia de España. Ingeniosa y divertida."],
+["gomorra","Gomorra","2014–2021","5 temporadas","HBO Max","La camorra napolitana sin romanticismo."],
+["boardwalk","Boardwalk Empire","2010–2014","5 temporadas","HBO Max","Atlantic City durante la ley seca. Producida por Scorsese."],
+["roma","Roma","2005–2007","2 temporadas","HBO Max","De César a Augusto, vista por dos legionarios."],
+["americans","The Americans","2013–2018","6 temporadas","Disney+","Un matrimonio de espías soviéticos en el Washington de Reagan."],
+["madmen","Mad Men","2007–2015","7 temporadas","Varias plataformas","Publicistas en el Nueva York de los sesenta. Elegante como pocas."],
+["downton","Downton Abbey","2010–2015","6 temporadas","Varias plataformas","Señores y servicio en una casa de campo inglesa. Para ver en pareja."],
+["halt","Halt and Catch Fire","2014–2017","4 temporadas","Varias plataformas","Los ingenieros que construyeron el ordenador personal e internet."]
+];
+const JARDIN=[
+["Podar rosales y frutales de hoja caduca","Plantar árboles a raíz desnuda","Limpiar filtros y revisar goteros con el riego parado"],
+["Últimas podas antes de que mueva la savia","Abonado de fondo en arriates","Aceite de invierno en los cítricos"],
+["Escarificar y resembrar el césped","Primer abonado de primavera","Plantar aromáticas y vigilar el pulgón"],
+["Plantar tomates y pimientos","Reprogramar el riego para el calor","Recortar setos tras la brotación"],
+["Acolchar con corteza para ahorrar agua","Entutorar tomateras y trepadoras","Retirar flores marchitas de los rosales"],
+["Regar al amanecer, nunca a mediodía","Segar más alto: 5 o 6 cm","Revisar las palmeras por el picudo rojo"],
+["Riegos largos y espaciados","Cosechar a diario para que la planta siga produciendo","Evitar podas fuertes con calor"],
+["Despuntar buganvillas y jazmines","Vigilar la araña roja","Recoger y guardar semillas"],
+["Resembrar las calvas del césped","Abonado de otoño","Plantar bulbos de primavera"],
+["El mejor mes para plantar árboles y arbustos","Dividir vivaces","Reducir el riego a la mitad"],
+["Recoger hojas y montar el compost","Poda de limpieza","Proteger las plantas sensibles del levante"],
+["Afilar y engrasar herramientas","Cosechar naranjas y limones","Planificar las plantaciones de primavera"]
+];
+const RUTINAS={
+A:["Piernas y core",["Bicicleta estática · 10 min","Prensa de piernas · 3 × 12","Extensión de cuádriceps · 3 × 12","Curl femoral · 3 × 12","Elevación de talones · 3 × 15","Plancha · 3 × 30 s"]],
+B:["Tren superior",["Remo o elíptica · 10 min","Press de pecho en máquina · 3 × 12","Jalón al pecho · 3 × 12","Remo sentado · 3 × 12","Press de hombros · 3 × 10","Curl de bíceps · 2 × 12"]],
+C:["Cuerpo completo y movilidad",["Cinta con pendiente · 15 min","Sentadilla a banco · 3 × 10","Remo en polea · 3 × 12","Puente de glúteo · 3 × 12","Paseo del granjero · 3 × 30 m","Estiramientos · 10 min"]]
+};
+const TEMPORADAS=[
+["baja","Noviembre a febrero",110,135,"Fines de semana y puentes. Descuento del 10 % a partir de 7 noches."],
+["media","Marzo a mayo y octubre",135,165,"En Semana Santa y puentes, tarifa de junio."],
+["alta","Junio y septiembre",170,205,"Mínimo 3 noches."],
+["julio","Julio",215,255,"Mínimo 5 noches."],
+["agosto","Agosto",250,310,"Mínimo 7 noches, de sábado a sábado."]
+];
+const QUIZ=[
+["¿Qué anchura tiene el Estrecho de Gibraltar en su punto más angosto?",["8 km","14,4 km","22 km"],1,"14,4 km, entre la costa de Tarifa y Punta Cires."],
+["¿Qué país tiene el mayor fondo soberano del mundo?",["Arabia Saudí","Noruega","China"],1,"Noruega. Elena vive encima de más de un billón de euros."],
+["¿En qué año empezaron a circular las monedas y billetes de euro?",["1999","2002","2004"],1,"El 1 de enero de 2002. En 1999 nació solo como moneda contable."],
+["¿Quién proyectó la cúpula del mercado de abastos de Algeciras?",["Eduardo Torroja","Miguel Fisac","Félix Candela"],0,"Eduardo Torroja, en 1935: 47,6 m de luz con 9 cm de hormigón."],
+["¿Cuántos Tours de Francia ganó Miguel Induráin?",["Cuatro","Cinco","Seis"],1,"Cinco, y seguidos: de 1991 a 1995."],
+["¿En qué ciudad tiene su sede el Banco Central Europeo?",["Bruselas","Luxemburgo","Fráncfort"],2,"En Fráncfort del Meno."],
+["¿Cuántos diputados tiene el Congreso?",["300","350","400"],1,"350. La Constitución permite entre 300 y 400."],
+["¿Cada cuántos años se descorcha un alcornoque?",["Cada 3","Cada 9","Cada 20"],1,"Cada nueve años, más o menos, y el árbol sigue vivo."],
+["¿Qué metal da el color azul a la sangre de los pulpos?",["Cobre","Cobalto","Zinc"],0,"Cobre: usan hemocianina en lugar de hemoglobina."],
+["¿Qué economista ideó el PIB?",["Keynes","Simon Kuznets","Milton Friedman"],1,"Simon Kuznets, en 1934, para el Congreso de EE. UU."],
+["¿Qué empresas forman el IBEX 35?",["Las 35 con más empleados","Las 35 más líquidas de la Bolsa española","Los 35 mayores bancos europeos"],1,"Las 35 más líquidas: cuenta lo que se negocian, no solo su tamaño."],
+["¿Qué selección ganó el Mundial de fútbol de 2010?",["Países Bajos","Alemania","España"],2,"España, con el gol de Iniesta en el minuto 116."],
+["¿En qué año se aprobó la Constitución española vigente?",["1975","1978","1981"],1,"En 1978, por referéndum el 6 de diciembre."],
+["¿Qué altura tiene el Peñón de Gibraltar?",["226 m","426 m","826 m"],1,"426 metros en su punto más alto."],
+["¿Qué moneda se usa en Noruega?",["El euro","La corona noruega","El marco noruego"],1,"La corona. Noruega no pertenece a la Unión Europea."],
+["¿Qué río desemboca en Sotogrande?",["Guadiaro","Guadarranque","Palmones"],0,"El Guadiaro, que nace en la serranía de Ronda."],
+["¿Para qué acontecimiento se levantó la torre Eiffel?",["La Exposición Universal de 1889","Los Juegos Olímpicos de 1900","El centenario de Napoleón"],0,"Para la Exposición Universal de París de 1889. Iba a ser provisional."],
+["¿Qué es la prima de riesgo?",["El seguro de un préstamo","La diferencia entre el bono de un país y el alemán a 10 años","La comisión de un bróker"],1,"El sobrecoste que paga un país por financiarse frente a Alemania."],
+["¿Cuántos jugadores tiene un equipo de polo sobre el campo?",["Cuatro","Seis","Ocho"],0,"Cuatro por equipo, y cada uno cambia de caballo varias veces."],
+["¿Cuántos Roland Garros ganó Rafa Nadal?",["12","14","16"],1,"Catorce. Nadie ha ganado tantas veces un mismo grande."],
+["¿Quién publica el IPC en España?",["El Banco de España","El INE","El Ministerio de Hacienda"],1,"El Instituto Nacional de Estadística, cada mes."],
+["¿Cuánto mide un maratón?",["40 km","42,195 km","45 km"],1,"42,195 km desde los Juegos de Londres de 1908."],
+["¿De qué roca está hecha Sierra Bermeja?",["Caliza","Granito","Peridotita"],2,"Peridotita, roca del manto terrestre. Por eso es rojiza."],
+["¿Qué ciudad romana está junto a la refinería de San Roque?",["Carteia","Baelo Claudia","Itálica"],0,"Carteia, primera colonia latina fuera de Italia."],
+["¿Qué ciudad acogió los primeros Juegos Olímpicos modernos?",["París","Atenas","Londres"],1,"Atenas, en 1896."],
+["¿En qué año nació Sotogrande?",["1942","1962","1982"],1,"En 1962, de la mano de Joseph McMicking."]
+];
+const NIVELES=[[0,"Becario"],[150,"Ingeniero junior"],[400,"Jefe de obra"],[900,"Director de proyecto"],[1800,"Ingeniero jefe"],[3500,"Colegiado de honor"]];
+const ANIMO=["Hecho.","Así se hace.","Otro para la saca.","Rendimiento por encima de proyecto.","Sin desviaciones sobre el plan.","Ejecutado en plazo."];
+const CAT_GASTO=["Limpieza y lavandería","Luz, agua e internet","Comisión de plataforma","Mantenimiento y reparaciones","IBI y tasas","Seguro","Menaje y reposición","Gestoría","Otros"];
+const PRENSA=[
+["Economía","Expansión","https://www.expansion.com"],
+["Economía internacional","Financial Times","https://www.ft.com"],
+["Nacional y política","El País","https://elpais.com"],
+["Nacional y política","El Mundo","https://www.elmundo.es"],
+["Deporte","Marca","https://www.marca.com"],
+["Campo de Gibraltar","Europa Sur","https://www.europasur.es"]
+];
+
+/* ============ Estado ============ */
+const KEY="jornada.v1";
+let guarda=true;
+function ejemplo(){
+  const y=new Date().getFullYear();
+  const m=(t,f,concepto,cat,imp,noches,canal)=>({id:"e"+Math.random().toString(36).slice(2,9),t,f:y+"-"+f,concepto,cat,imp,noches:noches||0,canal:canal||"",ej:true});
+  return [
+    m("ing","06-20","Reserva familia alemana","",1260,7,"Airbnb"),
+    m("ing","07-11","Reserva quincena","",3220,14,"Booking"),
+    m("ing","08-01","Reserva semana","",1960,7,"Airbnb"),
+    m("ing","08-15","Reserva 10 noches","",2850,10,"Booking"),
+    m("ing","09-05","Reserva puente","",900,5,"Airbnb"),
+    m("gas","07-11","Comisión Booking julio","Comisión de plataforma",483),
+    m("gas","08-15","Comisión Booking agosto","Comisión de plataforma",428),
+    m("gas","08-31","Limpiezas del verano","Limpieza y lavandería",400),
+    m("gas","08-05","Luz julio y agosto","Luz, agua e internet",286),
+    m("gas","05-12","Revisión del aire acondicionado","Mantenimiento y reparaciones",180),
+    m("gas","09-20","IBI","IBI y tasas",640),
+    m("gas","02-01","Seguro del hogar","Seguro",310)
+  ];
+}
+function nuevo(){return {v:1,cfg:{pal:"marino",color:"",nombre:"Tomás",frase:"",meta:3},mios:{},pts:0,quiz:{},swap:{},checks:{},gym:{},km:[],done:{},series:{},mias:[],jardin:{},chiste:0,dato:0,news:null,
+  casa:{mov:ejemplo(),precios:{},comps:[],ult:{"Limpieza y lavandería":80,"Luz, agua e internet":140}}}}
+let S=nuevo();
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.v===1)S=Object.assign(nuevo(),o,{casa:Object.assign(nuevo().casa,o.casa||{}),cfg:Object.assign(nuevo().cfg,o.cfg||{})})}}catch(e){guarda=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){guarda=false}}
+
+/* ============ Colores ============ */
+const PALETAS={
+  marino:{n:"Marino",paper:"#F3F5F9",card:"#FFFFFF",ink:"#0F1B2D",muted:"#5D6A7E",line:"#DFE5EE",accent:"#1F4E8C",hero:"#0F2742",ha:"#8EC1F5"},
+  grafito:{n:"Grafito",paper:"#F4F4F2",card:"#FFFFFF",ink:"#1B1D21",muted:"#666B73",line:"#E2E2DE",accent:"#39424E",hero:"#1F2329",ha:"#E3C07A"},
+  burdeos:{n:"Burdeos",paper:"#F8F5F4",card:"#FFFFFF",ink:"#24161A",muted:"#75636A",line:"#E9E0DF",accent:"#7A1F35",hero:"#3A0F1B",ha:"#EFC58F"},
+  bosque:{n:"Bosque",paper:"#F3F6F3",card:"#FFFFFF",ink:"#13221C",muted:"#5B6B63",line:"#DDE6E0",accent:"#1E5C46",hero:"#0F3329",ha:"#EBCB80"},
+  oceano:{n:"Océano",paper:"#F2F7F8",card:"#FFFFFF",ink:"#0E2228",muted:"#587078",line:"#DAE7EA",accent:"#0E6A7F",hero:"#0A3B48",ha:"#9FE0E8"},
+  noche:{n:"Noche",dark:1,paper:"#0D1218",card:"#151C26",ink:"#E8EDF3",muted:"#93A0B2",line:"#273241",accent:"#77AEFF",hero:"#18283F",ha:"#F2C46B"}
+};
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const mix=(a,b,t)=>{const x=rgb(a),y=rgb(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")};
+const lum=c=>{const[r,g,b]=rgb(c).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+function aplicaTema(){
+  const P=PALETAS[S.cfg.pal]||PALETAS.marino,c=S.cfg.color;let acc=P.accent,hero=P.hero,ha=P.ha;
+  if(/^#[0-9a-f]{6}$/i.test(c||"")){acc=c;
+    if(P.dark){if(lum(acc)<.25)acc=mix(acc,"#ffffff",.5)}else if(lum(acc)>.3)acc=mix(acc,"#000000",.4);
+    hero=mix(c,"#000000",.62);ha=mix(c,"#ffffff",.66)}
+  const st=document.documentElement.style,v={"--paper":P.paper,"--card":P.card,"--ink":P.ink,"--muted":P.muted,"--line":P.line,"--accent":acc,
+    "--accent-ink":lum(acc)>.4?"#0B1220":"#FFFFFF","--wash":mix(acc,P.paper,P.dark?.8:.88),"--hero":hero,"--hero-acc":ha,
+    "--good":P.dark?"#6FCF97":"#177245","--bad":P.dark?"#F08A78":"#B4382A","--amber":P.dark?"#E2AB55":"#A8650A",
+    "--shadow":P.dark?"0 1px 2px rgba(0,0,0,.3),0 10px 26px -14px rgba(0,0,0,.6)":"0 1px 2px rgba(15,27,45,.05),0 10px 26px -14px rgba(15,27,45,.22)"};
+  Object.keys(v).forEach(k=>st.setProperty(k,v[k]));st.setProperty("color-scheme",P.dark?"dark":"light");
+}
+aplicaTema();
+
+/* ============ Utilidades ============ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const eur=n=>new Intl.NumberFormat("es-ES",{maximumFractionDigits:0,useGrouping:"always"}).format(Math.round(n))+" €";
+const num=(n,d)=>new Intl.NumberFormat("es-ES",{maximumFractionDigits:d||0}).format(n);
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function diaAnio(d){return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5)}
+function lunes(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function semana(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)}
+function hora(zona){try{return new Date().toLocaleTimeString("es-ES",{timeZone:zona,hour:"2-digit",minute:"2-digit"})}catch(e){return "--:--"}}
+// Orto y ocaso en Sotogrande (36,28° N, 5,28° O), fórmula de la NOAA
+function luz(d){
+  const g=2*Math.PI/365*(diaAnio(d)-1+.5),lat=36.28*Math.PI/180,lng=-5.28;
+  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+  const ha=Math.acos(Math.cos(90.833*Math.PI/180)/(Math.cos(lat)*Math.cos(dec))-Math.tan(lat)*Math.tan(dec))*180/Math.PI;
+  const f=min=>{try{return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),0,Math.round(min))).toLocaleTimeString("es-ES",{timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit"})}catch(e){return "--:--"}};
+  const sr=720-4*(lng+ha)-eq,ss=720-4*(lng-ha)-eq,now=d.getUTCHours()*60+d.getUTCMinutes();
+  return {o:f(sr),c:f(ss),t:(now-sr)/(ss-sr),rem:Math.round(ss-now)};
+}
+function solSVG(L){
+  const dia=L.t>=0&&L.t<=1,a=Math.PI*Math.min(1,Math.max(0,L.t)),x=(150-118*Math.cos(a)).toFixed(1),y=(84-62*Math.sin(a)).toFixed(1);
+  const pie=dia?"QUEDAN "+Math.floor(L.rem/60)+" H "+pad(L.rem%60)+" DE LUZ":"NOCHE";
+  return `<svg class="sol" viewBox="0 0 300 104" width="100%" role="img" aria-label="Recorrido del sol hoy en Sotogrande: sale a las ${L.o} y se pone a las ${L.c}">
+  <path d="M32 84A118 62 0 0 1 268 84" fill="none" stroke="var(--hero-mut)" stroke-width="1" stroke-dasharray="2 4"/>
+  ${[.25,.5,.75].map(f=>`<circle cx="${(150-118*Math.cos(Math.PI*f)).toFixed(1)}" cy="${(84-62*Math.sin(Math.PI*f)).toFixed(1)}" r="1.6" fill="var(--hero-mut)"/>`).join("")}
+  <path d="M196 84l10-9 7-13 9-3 6 9 9 6 7 10z" fill="var(--hero-ink)" opacity=".16"/>
+  <line x1="8" y1="84" x2="292" y2="84" stroke="var(--hero-ink)" stroke-width="1"/>
+  ${dia?`<path d="M32 84A118 62 0 0 1 ${x} ${y}" fill="none" stroke="var(--hero-acc)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="13" fill="var(--hero-acc)" opacity=".22"/><circle cx="${x}" cy="${y}" r="7" fill="var(--hero-acc)"/>`:`<circle cx="150" cy="44" r="7" fill="none" stroke="var(--hero-mut)" stroke-width="1.5"/>`}
+  <text x="32" y="99" text-anchor="middle">${L.o}</text><text x="268" y="99" text-anchor="middle">${L.c}</text><text x="150" y="99" text-anchor="middle">${pie}</text></svg>`;
+}
+function ring(p,txt){const c=2*Math.PI*36;return `<div class="ring"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--hero-line)" stroke-width="6"/><circle cx="42" cy="42" r="36" fill="none" stroke="var(--hero-acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}"/></svg><b>${txt}</b></div>`}
+function nivel(){let i=0;NIVELES.forEach((n,j)=>{if(S.pts>=n[0])i=j});const sig=NIVELES[i+1];return {n:NIVELES[i][1],sig:sig?sig[1]:null,falta:sig?sig[0]-S.pts:0,p:sig?(S.pts-NIVELES[i][0])/(sig[0]-NIVELES[i][0]):1}}
+function rachaDias(){let n=0;const d=new Date(),any=k=>{const c=S.checks[k];return c&&Object.values(c).some(Boolean)};if(!any(ymd(d)))d.setDate(d.getDate()-1);while(any(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+const mapa=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+const TICK='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg>';
+let toastT;
+function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+function copiar(txt,ok){try{navigator.clipboard.writeText(txt).then(()=>toast(ok),()=>toast("No se ha podido copiar aquí"))}catch(e){toast("No se ha podido copiar aquí")}}
+
+/* ============ Plan del día ============ */
+function serieDeHoy(){
+  const todas=SERIES.map(s=>({id:s[0],n:s[1]})).concat(S.mias.map(s=>({id:s.id,n:s.n})));
+  return todas.find(s=>S.series[s.id]==="viendo")||todas.find(s=>!S.series[s.id])||todas[0];
+}
+function elige(cat,n,filtro){const l=PLANES.filter(p=>p.c===cat&&(!filtro||filtro(p)));return l[n%l.length]}
+function planDe(d){
+  const sw=S.swap[ymd(d)]||{},w=semana(d),dow=d.getDay(),mes=d.getMonth(),verano=mes>=5&&mes<=8;
+  const ji=(w+dow)%3,tarea=JARDIN[mes][ji],serie=serieDeHoy(),hSend=verano?"19:00":"11:30";
+  const mesa=p=>p.id!=="mercadillo"&&p.id!=="atun",cerca=p=>p.min<=30&&mesa(p),suave=p=>p.q===1;
+  const libre=(h,t,x,pts,l)=>[h,t,x,l||null,{pts:pts||5}];
+  const desay=libre("10:00","Desayuno y prensa","Titulares con el café y el reto del día.");
+  const ser=libre("21:30","Serie: "+serie.n,"Un par de episodios. Está terminada: sin sustos al final.",5,"#series");
+  const comida=x=>libre("14:30","Comida en casa",x);
+  const jar=h=>[h,"Jardín: "+tarea.charAt(0).toLowerCase()+tarea.slice(1),"Una hora basta. Tarea propia de "+MESES[mes]+".","#activo",{k:"jardin",i:ji,pts:15}];
+  const gym=r=>["11:30","Gimnasio · Rutina "+r,RUTINAS[r][0]+". Cincuenta minutos y a casa.","#activo",{k:"gym",pts:30}];
+  const P=(i,h,cat,n,f,pre)=>{const p=elige(cat,n+(sw[i]||0),f);return [h,pre+p.n,p.l+" · "+p.min+" min en coche. "+p.x+".",mapa(p.m),{k:"plan",id:p.id,sw:1,pts:p.c==="sendero"?40:20}]};
+  let l;
+  switch(dow){
+    case 1:l=[desay,gym("A"),comida("Con Carmen e Inés, si coinciden."),jar("17:30"),ser];break;
+    case 2:l=[desay,jar("11:30"),P(2,"14:00","gastro",w,cerca,"Almuerzo: "),P(3,"17:30","cultura",w,cerca,"Visita: "),ser];break;
+    case 3:l=[desay,gym("B"),comida("Algo ligero: mañana toca andar."),libre("18:00","Casa de Palmones: repaso semanal","Dos minutos: apuntar lo cobrado y mirar el calendario.",10,"#casa"),ser];break;
+    case 4:l=[desay,P(1,hSend,"sendero",w,suave,"Sendero: "),libre("14:30","Comida y descanso","Las piernas lo agradecen."),P(3,"20:30","gastro",w+1,cerca,"Cena con Carmen: "),ser];break;
+    case 5:l=[desay,gym("C"),comida("Con la semana de gimnasio cumplida."),jar("17:30"),libre("20:30","Aperitivo en el puerto","Paseo por los pantalanes de Sotogrande con Carmen.",10),ser];break;
+    case 6:l=[desay,P(1,"11:30",w%2?"cultura":"sendero",Math.floor(w/2),suave,"Excursión con Carmen: "),P(2,"14:30","gastro",w+2,mesa,"Comida: "),libre("18:30","Tarde libre","Lectura, siesta o lo que pida el cuerpo."),ser];break;
+    default:l=[desay,libre("11:30","Mercadillo y paseo por el puerto","Sotogrande · 6 min en coche. Aperitivo en una terraza.",15),libre("14:30","Comida de domingo en familia","Arroz en casa o mesa reservada con Carmen e Inés."),libre("19:00","Videollamada con Tomás y Elena","A esta hora son las 18:00 en Londres y las 19:00 en Oslo.",10),ser];
+  }
+  l.forEach((it,i)=>it[4].key=i);
+  (S.mios[ymd(d)]||[]).forEach(m=>l.push([m.h,m.t,"Añadido por ti.",null,{pts:10,key:"m"+m.id,mio:m.id}]));
+  return l.sort((a,b)=>a[0].localeCompare(b[0]));
+}
+function hazPlan(pid,on,k){const p=PLANES.find(x=>x.id===pid);if(!p)return;
+  if(on){S.done[pid]=k;if(p.kmp)S.km.push({f:k,km:p.kmp,auto:pid})}else{delete S.done[pid];S.km=S.km.filter(r=>!(r.f===k&&r.auto===pid))}}
+function marca(it,k){
+  const c=S.checks[k]||(S.checks[k]={}),m=it[4],on=!c[m.key];c[m.key]=on;S.pts=Math.max(0,S.pts+(on?1:-1)*m.pts);
+  if(m.k==="gym"){if(on)S.gym[k]=1;else delete S.gym[k]}
+  if(m.k==="jardin"){const jk=+k.slice(0,4)+"-"+(+k.slice(5,7)-1),j=S.jardin[jk]||(S.jardin[jk]={});j[m.i]=on}
+  if(m.k==="plan")hazPlan(m.id,on,k);
+  if(on)toast(ANIMO[Math.floor(Math.random()*ANIMO.length)]+" +"+m.pts+" puntos");
+  Object.keys(S.checks).sort().slice(0,-400).forEach(x=>delete S.checks[x]);
+}
+
+/* ============ Vistas ============ */
+let recN=0,agModo="semana",agSem=0,agMes=0,agDia=null,sorpresa=null,tab="hoy",filtro="todo",fSerie="todas",tipoMov="ing",anio=null,sampleFn=null,cargando=false;
+const TABS=[["hoy","Hoy",'<path d="M4 6h16M4 12h10M4 18h13"/>'],["agenda","Agenda",'<rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 10h16M9 3v4M15 3v4"/>'],["planes","Planes",'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],["activo","Activo",'<path d="M3 12h3l2.5-6 4 12 2.5-6H21"/>'],["series","Series",'<rect x="3" y="5" width="18" height="12" rx="1"/><path d="M8 21h8"/>'],["casa","Casa",'<path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/>']];
+function nav(){$("nav").innerHTML=TABS.map(t=>`<a href="#${t[0]}" ${t[0]===tab?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t[2]}</svg>${t[1]}</a>`).join("")}
+
+const enlace=l=>!l?"":/^http/.test(l)?` <a href="${esc(l)}" target="_blank" rel="noopener">Cómo llegar</a>`:` <a href="${l}">Abrir</a>`;
+function vHoy(){
+  const d=new Date(),k=ymd(d),h=d.getHours(),plan=planDe(d),ck=S.checks[k]||{};
+  const hechos=plan.filter(p=>ck[p[4].key]).length,L=luz(d),nv=nivel(),racha=rachaDias();
+  const saludo=h<14?"Buenos días":h<21?"Buenas tardes":"Buenas noches";
+  const ch=CHISTES[(diaAnio(d)+S.chiste)%CHISTES.length],dt=DATOS[(diaAnio(d)*7+S.dato)%DATOS.length];
+  const total=diaAnio(new Date(d.getFullYear(),11,31)),ahora=h*60+d.getMinutes();
+  const mins=p=>+p[0].slice(0,2)*60+ +p[0].slice(3),pend=plan.filter(p=>!ck[p[4].key]);
+  const toca=pend.find(p=>mins(p)>=ahora-90)||pend[0];
+  const q=QUIZ[diaAnio(d)%QUIZ.length],r=S.quiz[k],resp=r!=null;
+  const base=diaAnio(d)+recN*3,ideas=[elige("sendero",base),elige("gastro",base,p=>p.id!=="atun"),elige("cultura",base)];
+  let news="";
+  if(S.news&&S.news.f===k&&S.news.items&&S.news.items.length){
+    news=`<ul class="news">${S.news.items.map(n=>`<li><span class="lab">${esc(n.seccion)}${n.fuente?" · "+esc(n.fuente):""}</span><p class="t">${esc(n.titular)}</p><p class="small muted">${esc(n.resumen)}</p>${/^https:\/\//.test(n.url||"")?`<a class="small" href="${esc(n.url)}" target="_blank" rel="noopener">Leer la noticia</a>`:""}</li>`).join("")}</ul>`;
+  }
+  return `
+  <header class="hero">
+    <div class="spread"><span class="lab">${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]} · día ${diaAnio(d)} de ${total}</span><a class="icon" href="#ajustes" aria-label="Personalizar colores y datos"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></a></div>
+    <h1>${saludo}, <em>${esc(S.cfg.nombre||"Tomás")}</em></h1>
+    ${S.cfg.frase?`<p style="color:var(--hero-mut)">${esc(S.cfg.frase)}</p>`:""}
+    ${solSVG(L)}
+    <div class="foot">${ring(hechos/plan.length,hechos+"/"+plan.length)}
+      <div class="lvl"><span class="lab">Nivel · ${num(S.pts)} puntos</span><span class="n">${nv.n}</span>
+      <div class="bar"><i style="width:${Math.round(nv.p*100)}%"></i></div>
+      <span class="lab">${racha?racha+(racha===1?" día seguido":" días seguidos"):"Hoy empieza la racha"}${nv.sig?" · "+nv.falta+" para "+nv.sig:""}</span></div>
+    </div>
+  </header>
+  ${guarda?"":'<p class="note warn small">Este navegador no está guardando los cambios. Ábrela siempre desde el mismo navegador y sin modo privado.</p>'}
+
+  ${toca?`<section class="now">
+    <div class="spread"><span class="lab">Ahora toca</span><span class="pill acc">+${toca[4].pts} puntos</span></div>
+    <p class="hh">${toca[0]}</p><p class="big">${esc(toca[1])}</p>
+    <p class="muted">${esc(toca[2])}${enlace(toca[3])}</p>
+    <div class="row"><button class="btn pri" data-a="check" data-i="${toca[4].key}">Hecho</button>${toca[4].sw?`<button class="btn" data-a="otra" data-i="${toca[4].key}">No me apetece, dame otra</button>`:""}</div>
+  </section>`:`<section class="now">
+    <div class="spread"><span class="lab">Plan completo</span><span class="pill good">${plan.length}/${plan.length}</span></div>
+    <p class="big">Jornada cerrada sin desviaciones.</p>
+    <p class="muted">Premio por cumplir, un chiste extra:</p>
+    <p style="white-space:pre-line">${esc(CHISTES[(diaAnio(d)+17)%CHISTES.length])}</p>
+  </section>`}
+
+  <section class="sec">
+    <div class="sechead"><h2>Para empezar con una sonrisa</h2></div>
+    <p class="quote" style="white-space:pre-line">${esc(ch)}</p>
+    <div class="row"><button class="btn sm" data-a="otro-chiste">Otro chiste</button><button class="btn sm ghost" data-a="copiar-chiste">Copiar para enviarlo</button></div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>El día entero</h2><span class="lab">${hechos}/${plan.length}</span></div>
+    <ol class="tl">${plan.map(p=>{const m=p[4],on=!!ck[m.key];return `<li class="${on?"ok":""} ${p===toca?"next":""}"><span class="h">${p[0]}</span><div><p class="t">${esc(p[1])}</p><p class="small muted">${esc(p[2])}${enlace(p[3])}</p>${m.mio?`<button class="btn sm ghost" style="margin-top:6px" data-a="mio-del" data-id="${esc(m.mio)}">Quitar</button>`:""}</div><button class="chk" data-a="check" data-i="${m.key}" aria-pressed="${on}" aria-label="Marcar como hecho: ${esc(p[1])}">${TICK}</button></li>`}).join("")}</ol>
+    <details><summary>Añadir algo mío al día</summary><div class="in"><div class="form">
+      <div class="f"><label class="lab" for="mio-h">Hora</label><select id="mio-h">${Array.from({length:15},(_,i)=>pad(i+9)+":00").map(x=>`<option ${x==="12:00"?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="f"><label class="lab" for="mio-t">Qué</label><input id="mio-t" type="text" maxlength="60" placeholder="Partida de dominó"></div>
+      <div class="f full"><button class="btn" data-a="mio-add">Añadir al plan de hoy</button></div></div></div></details>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>Tres ideas para hoy</h2><span class="lab">Desliza</span></div>
+    <div class="carr">${ideas.map(p=>`<article class="card plan">
+      <div class="spread"><span class="lab">${CATS[p.c]} · ${esc(p.l)}</span><span class="pill acc">${p.min} min</span></div>
+      <h3>${esc(p.n)}</h3>
+      <p class="small">${esc(p.d)}</p>
+      <div class="row"><a class="btn sm" href="${mapa(p.m)}" target="_blank" rel="noopener">Cómo llegar</a><button class="btn sm ${S.done[p.id]?"pri":"ghost"}" data-a="done" data-id="${p.id}">${S.done[p.id]?"Hecho":"Ya lo he hecho"}</button></div>
+    </article>`).join("")}</div>
+    <div class="row"><button class="btn sm" data-a="mas-ideas">Otras tres ideas</button><a class="btn sm ghost" href="#planes" style="text-decoration:none;display:inline-flex;align-items:center">Ver los ${PLANES.length} planes</a></div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>El reto de hoy</h2><span class="lab">${resp?(r===q[2]?"Acertado":"Fallado"):"+10 puntos"}</span></div>
+    <p style="font-size:18px">${esc(q[0])}</p>
+    <div class="opts">${q[1].map((o,i)=>`<button class="opt ${resp&&i===q[2]?"ok":resp&&i===r?"ko":""}" data-a="quiz" data-i="${i}" ${resp?"disabled":""}><span>${esc(o)}</span>${resp&&i===q[2]?"<span>Correcta</span>":""}</button>`).join("")}</div>
+    ${resp?`<p class="note small">${esc(q[3])}</p>`:""}
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>Para presumir hoy</h2><span class="lab">${esc(dt[0])}</span></div>
+    <div class="fact"><p style="font-size:18px">${esc(dt[1])}</p></div>
+    <div class="row"><button class="btn sm" data-a="otro-dato">Otro dato</button><button class="btn sm ghost" data-a="copiar-dato">Copiar para enviarlo</button></div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>Titulares</h2><span class="lab">Economía · Política · Deporte</span></div>
+    ${news}
+    <div id="news-box" class="row">${sampleFn?`<button class="btn pri" data-a="news" ${cargando?"disabled":""}>${cargando?"Buscando titulares…":news?"Actualizar titulares":"Buscar los titulares de hoy"}</button>`:""}</div>
+    <div class="links">${PRENSA.map(p=>`<a href="${p[2]}" target="_blank" rel="noopener"><span class="lab">${p[0]}</span><span>${p[1]}</span></a>`).join("")}</div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>La familia, ahora</h2></div>
+    <div class="clocks">
+      <div><div class="lab">Sotogrande</div><div class="v">${hora("Europe/Madrid")}</div><div class="small muted">Carmen e Inés</div></div>
+      <div><div class="lab">Londres</div><div class="v">${hora("Europe/London")}</div><div class="small muted">Tomás</div></div>
+      <div><div class="lab">Oslo</div><div class="v">${hora("Europe/Oslo")}</div><div class="small muted">Elena</div></div>
+    </div>
+  </section>`;
+}
+
+function vPlanes(){
+  const chips=[["todo","Todo"],["sendero","Senderismo"],["cultura","Cultura"],["gastro","Gastronomía"],["cerca","A menos de 30 min"],["pend","Sin hacer"]];
+  let l=PLANES.slice().sort((a,b)=>a.min-b.min);
+  if(CATS[filtro])l=l.filter(p=>p.c===filtro);
+  if(filtro==="cerca")l=l.filter(p=>p.min<=30);
+  if(filtro==="pend")l=l.filter(p=>!S.done[p.id]);
+  if(sorpresa){const sp=PLANES.find(p=>p.id===sorpresa);l=[sp].concat(l.filter(p=>p!==sp))}
+  const hechos=PLANES.filter(p=>S.done[p.id]).length;
+  return `
+  <header class="stack"><h1>Planes <em>cerca</em></h1>
+    <p class="muted">De la puerta de casa a Marbella como mucho. Distancias aproximadas en coche desde Sotogrande. Llevas ${hechos} de ${PLANES.length} hechos.</p>
+    <div class="row"><button class="btn pri" data-a="sorpresa">Sorpréndeme con un plan</button></div></header>
+  <div class="chips" role="group" aria-label="Filtrar planes">${chips.map(c=>`<button class="chip" data-a="filtro" data-f="${c[0]}" aria-pressed="${filtro===c[0]}">${c[1]}</button>`).join("")}</div>
+  <div class="stack" style="gap:12px">${l.map(p=>`
+    <article class="card plan ${S.done[p.id]?"done":""} ${p.id===sorpresa?"feat":""}">
+      <div class="spread"><span class="lab">${p.id===sorpresa?"Propuesta al azar · ":""}${CATS[p.c]} · ${esc(p.l)}</span>${p.q?'<span class="pill acc">Con Carmen</span>':'<span class="pill">Por tu cuenta</span>'}</div>
+      <h3>${esc(p.n)}</h3>
+      <div class="meta"><span><b>${p.km} km</b></span><span><b>${p.min} min</b> en coche</span><span>${esc(p.x)}</span></div>
+      <div class="row" style="flex-wrap:nowrap;gap:8px" aria-hidden="true"><span class="lab">Casa</span><div class="escala"><i style="width:${Math.min(100,Math.round(p.min/50*100))}%"></i></div><span class="lab">Marbella</span></div>
+      <p class="small">${esc(p.d)}</p>
+      <div class="row"><a class="btn sm" href="${mapa(p.m)}" target="_blank" rel="noopener">Cómo llegar</a>
+      <button class="btn sm ${S.done[p.id]?"pri":"ghost"}" data-a="done" data-id="${p.id}" aria-pressed="${!!S.done[p.id]}">${S.done[p.id]?"Hecho":"Marcar como hecho"}</button></div>
+    </article>`).join("")||'<p class="muted">No queda nada con este filtro. Buena señal.</p>'}</div>
+  <p class="small muted">Horarios y aperturas cambian con la temporada: una llamada antes de salir evita viajes en balde.</p>`;
+}
+
+function resumen(d){return planDe(d).filter(p=>p[4].k||p[4].pts>=10)}
+function letra(p){const m=p[4];if(m.k==="gym")return "G";if(m.k==="jardin")return "J";if(m.k==="plan"){const c=PLANES.find(x=>x.id===m.id).c;return c==="sendero"?"S":c==="cultura"?"C":"M"}return "·"}
+function vAgenda(){
+  const hoy=new Date(),k=ymd(hoy);if(!agDia)agDia=k;
+  const D3=["dom","lun","mar","mié","jue","vie","sáb"];
+  let cuerpo;
+  if(agModo==="semana"){
+    const l0=lunes(hoy);l0.setDate(l0.getDate()+7*agSem);const fin=new Date(l0);fin.setDate(l0.getDate()+6);
+    const tit=agSem===0?"Esta semana":agSem===1?"La semana que viene":`${l0.getDate()} ${MESES[l0.getMonth()].slice(0,3)} – ${fin.getDate()} ${MESES[fin.getMonth()].slice(0,3)}`;
+    let filas="";
+    for(let i=0;i<7;i++){const x=new Date(l0);x.setDate(l0.getDate()+i);const kk=ymd(x),ck=S.checks[kk]||{};
+      filas+=`<div class="wk ${kk===k?"hoy":""}"><div class="dd"><span class="lab">${D3[x.getDay()]}</span><b>${x.getDate()}</b></div><div>${resumen(x).map(p=>`<div class="it ${ck[p[4].key]?"ok":""}"><span class="num">${p[0]}</span><span>${esc(p[1])}</span></div>`).join("")}</div></div>`}
+    cuerpo=`<div class="spread" style="align-items:center"><button class="btn sm" data-a="ag-nav" data-n="-1" aria-label="Semana anterior">Anterior</button><h2>${tit}</h2><button class="btn sm" data-a="ag-nav" data-n="1" aria-label="Semana siguiente">Siguiente</button></div><div>${filas}</div>`;
+  }else{
+    const m0=new Date(hoy.getFullYear(),hoy.getMonth()+agMes,1),dias=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate(),hueco=(m0.getDay()+6)%7;
+    let c="LMXJVSD".split("").map(l=>`<div class="lab hd">${l}</div>`).join("")+"<div></div>".repeat(hueco);
+    for(let n=1;n<=dias;n++){const x=new Date(m0.getFullYear(),m0.getMonth(),n),kk=ymd(x);
+      c+=`<button class="${kk===k?"hoy":""} ${kk===agDia?"sel":""} ${kk<k?"pas":""}" data-a="dia" data-k="${kk}" aria-label="${n} de ${MESES[m0.getMonth()]}"><b>${n}</b><span>${resumen(x).map(letra).filter(l=>l!=="·").join("")}</span></button>`}
+    const sel=new Date(+agDia.slice(0,4),+agDia.slice(5,7)-1,+agDia.slice(8)),ck=S.checks[agDia]||{};
+    cuerpo=`<div class="spread" style="align-items:center"><button class="btn sm" data-a="ag-nav" data-n="-1" aria-label="Mes anterior">Anterior</button><h2>${MESES[m0.getMonth()]} ${m0.getFullYear()}</h2><button class="btn sm" data-a="ag-nav" data-n="1" aria-label="Mes siguiente">Siguiente</button></div>
+    <div class="cal">${c}</div>
+    <div class="ley"><span><b>G</b> gimnasio</span><span><b>S</b> sendero</span><span><b>C</b> cultura</span><span><b>M</b> mesa</span><span><b>J</b> jardín</span></div>
+    <section class="sec"><div class="sechead"><h2>${DIAS[sel.getDay()]} ${sel.getDate()} de ${MESES[sel.getMonth()]}</h2>${agDia===k?'<a class="lab" href="#hoy">Ir a hoy</a>':""}</div>
+    <ol class="tl">${planDe(sel).map(p=>`<li class="${ck[p[4].key]?"ok":""}" style="grid-template-columns:52px 1fr"><span class="h">${p[0]}</span><div><p class="t">${esc(p[1])}</p><p class="small muted">${esc(p[2])}</p></div></li>`).join("")}</ol></section>`;
+  }
+  return `
+  <header class="stack"><h1>La <em>agenda</em></h1>
+    <p class="muted">El plan ya viene hecho para cada día. Aquí solo se mira y se organiza.</p>
+    <div class="seg" role="group" aria-label="Vista"><button data-a="ag-modo" data-m="semana" aria-pressed="${agModo==="semana"}">Semana</button><button data-a="ag-modo" data-m="mes" aria-pressed="${agModo==="mes"}">Mes</button></div></header>
+  ${cuerpo}`;
+}
+function vAjustes(){
+  const P=PALETAS[S.cfg.pal]||PALETAS.marino;
+  return `
+  <header class="stack"><a class="small" href="#hoy">Volver a hoy</a><h1>A tu <em>gusto</em></h1>
+    <p class="muted">Elige colores y pon tu nombre y tu frase. Se guarda al momento.</p></header>
+  <section class="sec">
+    <div class="sechead"><h2>Colores</h2></div>
+    <div class="sws">${Object.keys(PALETAS).map(k=>{const q=PALETAS[k];return `<button class="sw" data-a="pal" data-p="${k}" aria-pressed="${S.cfg.pal===k&&!S.cfg.color}"><i><b style="background:${q.hero}"></b><b style="background:${q.accent}"></b><b style="background:${q.ha}"></b><b style="background:${q.paper}"></b></i>${q.n}</button>`}).join("")}</div>
+    <div class="card stack">
+      <div class="f"><label class="lab" for="cfg-color">O tu propio color</label><input id="cfg-color" type="color" value="${esc(S.cfg.color||P.accent)}"></div>
+      <p class="small muted">Toca el recuadro y elige el que quieras: la portada, los botones y los gráficos se adaptan solos.</p>
+      ${S.cfg.color?'<div><button class="btn sm" data-a="color-off">Quitar mi color</button></div>':""}
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sechead"><h2>Lo tuyo</h2></div>
+    <div class="form">
+      <div class="f full"><label class="lab" for="cfg-nombre">Cómo te saludo</label><input id="cfg-nombre" type="text" maxlength="24" value="${esc(S.cfg.nombre)}"></div>
+      <div class="f full"><label class="lab" for="cfg-frase">Tu frase en la portada</label><input id="cfg-frase" type="text" maxlength="80" value="${esc(S.cfg.frase)}" placeholder="Sin prisa, pero sin pausa"></div>
+    </div>
+    <div class="stack"><span class="lab">Sesiones de gimnasio por semana</span>
+    <div class="chips">${[2,3,4,5].map(n=>`<button class="chip" data-a="meta" data-n="${n}" aria-pressed="${S.cfg.meta===n}">${n} sesiones</button>`).join("")}</div></div>
+  </section>`;
+}
+function semanasGym(){
+  const hoy=new Date(),l0=lunes(hoy),out=[];
+  for(let w=7;w>=0;w--){const l=new Date(l0);l.setDate(l.getDate()-7*w);let n=0;for(let i=0;i<7;i++){const x=new Date(l);x.setDate(l.getDate()+i);if(S.gym[ymd(x)])n++}out.push({l,n})}
+  return out;
+}
+function vActivo(){
+  const hoy=new Date(),k=ymd(hoy),l0=lunes(hoy),sem=semanasGym(),esta=sem[7].n,META=S.cfg.meta||3;
+  let racha=0;for(let i=6;i>=0;i--){if(sem[i].n>=META)racha++;else break}
+  if(esta>=META)racha++;
+  const dias=["L","M","X","J","V","S","D"].map((n,i)=>{const x=new Date(l0);x.setDate(l0.getDate()+i);const kk=ymd(x);return `<div class="${S.gym[kk]?"on":""} ${kk===k?"hoy":""}">${n}</div>`}).join("");
+  const mes=hoy.getMonth(),jk=hoy.getFullYear()+"-"+mes,jd=S.jardin[jk]||{};
+  const y=hoy.getFullYear(),kmA=S.km.filter(r=>r.f.startsWith(y+"")).reduce((a,r)=>a+r.km,0),kmT=S.km.reduce((a,r)=>a+r.km,0);
+  const rut="ABC"[[1,3,5].indexOf(hoy.getDay())]||"ABC"[esta%3];
+  const falta=Math.max(0,META-esta);
+  const frase=esta>=META?"Semana cumplida. Lo que venga ahora es margen de seguridad.":falta===1?"Falta una sesión para cerrar la semana.":`Faltan ${falta} sesiones esta semana. La primera es la que más cuesta.`;
+  const cuenta=c=>PLANES.filter(p=>p.c===c&&S.done[p.id]).length,gymN=Object.keys(S.gym).length,nv=nivel();
+  const ins=[["1","Primera sesión",gymN>=1],["10","Diez sesiones",gymN>=10],["3×","Semana redonda",sem.some(s=>s.n>=META)],["7","Siete días seguidos",rachaDias()>=7],
+    ["S","Primer sendero",cuenta("sendero")>=1],["C","Tres visitas culturales",cuenta("cultura")>=3],["G","Tres mesas probadas",cuenta("gastro")>=3],["14","Un Estrecho a pie",kmT>=14.4]];
+  return `
+  <header class="hero">
+    <div class="spread"><span class="lab">En forma</span><span class="lab">${num(S.pts)} puntos</span></div>
+    <h1>${esta>=META?"Semana <em>cumplida</em>":`Sesión <em>${esta+1} de ${META}</em>`}</h1>
+    <div class="foot">${ring(Math.min(1,esta/META),esta+"/"+META)}
+      <div class="lvl"><span class="lab">Nivel</span><span class="n">${nv.n}</span><div class="bar"><i style="width:${Math.round(nv.p*100)}%"></i></div>
+      <span class="lab">${racha} ${racha===1?"semana seguida":"semanas seguidas"} cumpliendo</span></div></div>
+  </header>
+
+  <section class="sec">
+    <p>${frase}</p>
+    <div class="row"><button class="btn pri" data-a="gym">${S.gym[k]?"Hoy he ido · deshacer":"Hoy he ido al gimnasio"}</button></div>
+    <div class="days" aria-label="Días de gimnasio de esta semana">${dias}</div>
+    <div class="card stack">
+      <div class="spread"><h3>Rutina ${rut} · ${RUTINAS[rut][0]}</h3><span class="lab">Hoy</span></div>
+      <ul class="plain small">${RUTINAS[rut][1].map(e=>`<li>${e}</li>`).join("")}</ul>
+      <p class="small muted">Criterio de carga: elige un peso con el que te sobren dos repeticiones. Cuando completes todas las series dos días seguidos, súbelo un 5 %. Si arrastras alguna dolencia, enséñale la rutina al monitor o a tu médico.</p>
+    </div>
+    <div><p class="lab" style="margin-bottom:8px">Últimas 8 semanas</p>
+    <div class="bars">${sem.map(s=>`<div><i class="${s.n>=META?"hit":""}" style="height:${Math.max(3,s.n/5*100)}%"></i><span>${s.n}</span></div>`).join("")}</div></div>
+    <p class="small muted">A partir de los sesenta se pierde en torno a un 1 % de masa muscular al año si no se entrena la fuerza. Tres sesiones semanales bastan para frenarlo.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>Insignias</h2><span class="lab">${ins.filter(i=>i[2]).length}/${ins.length}</span></div>
+    <div class="badges">${ins.map(i=>`<div class="badge ${i[2]?"on":""}"><i>${i[0]}</i><span>${i[1]}</span></div>`).join("")}</div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>Kilómetros a pie</h2><span class="lab">${y}</span></div>
+    <div class="kpis">
+      <div><div class="lab">Acumulado</div><div class="v">${num(kmA,1)} km</div></div>
+      <div><div class="lab">Veces el Estrecho</div><div class="v">${num(kmA/14.4,1)}</div></div>
+    </div>
+    <p class="small muted">Los senderos que marcas como hechos suman solos sus kilómetros.</p>
+    <div class="row"><button class="btn" data-a="paseo">He dado un paseo · +3 km</button>${S.km.length?'<button class="btn ghost" data-a="km-del">Deshacer el último</button>':""}</div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>El jardín en ${MESES[mes]}</h2><span class="lab">${Object.keys(jd).filter(i=>jd[i]).length}/3</span></div>
+    <div class="stack">${JARDIN[mes].map((t,i)=>`<div class="task"><button class="chk" data-a="jardin" data-i="${i}" aria-pressed="${!!jd[i]}" aria-label="${esc(t)}">${TICK}</button><span>${t}</span></div>`).join("")}</div>
+    <div class="card stack"><span class="lab">El mes que viene · ${MESES[(mes+1)%12]}</span><ul class="plain small">${JARDIN[(mes+1)%12].map(t=>`<li>${t}</li>`).join("")}</ul></div>
+  </section>`;
+}
+
+function vSeries(){
+  const todas=SERIES.map(s=>({id:s[0],n:s[1],a:s[2],t:s[3],p:s[4],d:s[5]})).concat(S.mias.map(s=>({id:s.id,n:s.n,a:"",t:"Añadida por ti",p:"",d:"",mia:true})));
+  const est=id=>S.series[id]||"pend";
+  const cuenta=e=>todas.filter(s=>est(s.id)===e).length;
+  let l=todas;if(fSerie!=="todas")l=todas.filter(s=>est(s.id)===fSerie);
+  const orden={viendo:0,pend:1,vista:2};l=l.slice().sort((a,b)=>orden[est(a.id)]-orden[est(b.id)]);
+  const chips=[["todas","Todas"],["viendo","Viendo · "+cuenta("viendo")],["pend","Pendientes · "+cuenta("pend")],["vista","Vistas · "+cuenta("vista")]];
+  const lblE={pend:"Pendiente",viendo:"Viendo",vista:"Vista"};
+  return `
+  <header class="stack"><h1>Series <em>terminadas</em></h1>
+    <p class="muted">Aquí solo entran series con final emitido. Ninguna te dejará esperando otra temporada.</p></header>
+  <div class="chips" role="group" aria-label="Filtrar series">${chips.map(c=>`<button class="chip" data-a="fserie" data-f="${c[0]}" aria-pressed="${fSerie===c[0]}">${c[1]}</button>`).join("")}</div>
+  <div class="stack" style="gap:12px">${l.map(s=>{const e=est(s.id);return `
+    <article class="card plan ${e==="vista"?"done":""}">
+      <div class="sh"><div class="mono" aria-hidden="true">${esc(s.n.replace(/^(The|El|La|Los|Las) /,"").split(" ").slice(0,2).map(w=>w[0]).join("").toUpperCase())}</div>
+      <div class="stack" style="gap:6px"><div class="spread"><span class="lab">${esc([s.a,s.t].filter(Boolean).join(" · "))}</span><span class="pill ${e==="viendo"?"warn":e==="vista"?"good":""}">${lblE[e]}</span></div>
+      <h3>${esc(s.n)}</h3></div></div>
+      ${s.d?`<p class="small">${esc(s.d)}</p>`:""}
+      <div class="meta">${s.p?`<span>Suele estar en <b>${esc(s.p)}</b></span>`:""}<a href="https://www.justwatch.com/es/buscar?q=${encodeURIComponent(s.n)}" target="_blank" rel="noopener">Comprobar dónde verla</a></div>
+      <div class="row">
+        ${e!=="viendo"?`<button class="btn sm" data-a="serie" data-id="${esc(s.id)}" data-e="viendo">Empezarla</button>`:""}
+        ${e!=="vista"?`<button class="btn sm ${e==="viendo"?"pri":"ghost"}" data-a="serie" data-id="${esc(s.id)}" data-e="vista">Ya la he visto</button>`:""}
+        ${e!=="pend"?`<button class="btn sm ghost" data-a="serie" data-id="${esc(s.id)}" data-e="pend">Volver a pendientes</button>`:""}
+        ${s.mia?`<button class="btn sm ghost" data-a="serie-del" data-id="${esc(s.id)}">Quitar</button>`:""}
+      </div>
+    </article>`}).join("")||'<p class="muted">Nada en esta lista todavía.</p>'}</div>
+  <section class="sec">
+    <div class="sechead"><h2>Añadir una serie</h2></div>
+    <div class="form"><div class="f full"><label class="lab" for="serie-n">Título</label><input id="serie-n" type="text" maxlength="80" placeholder="Solo si ya está terminada"></div>
+    <div class="f full"><button class="btn" data-a="serie-add">Añadir a pendientes</button></div></div>
+    <p class="small muted">Las plataformas cambian su catálogo cada mes. El enlace de cada ficha comprueba dónde está hoy.</p>
+  </section>`;
+}
+
+function aniosCasa(){const s=new Set(S.casa.mov.map(m=>+m.f.slice(0,4)));s.add(new Date().getFullYear());return [...s].sort((a,b)=>b-a)}
+function grafico(ing,gas){
+  const W=340,H=150,b=22,max=Math.max(1,...ing,...gas),bw=(W-8)/12,sc=v=>(H-b-14)*v/max;
+  let g=`<line x1="0" y1="${H-b}" x2="${W}" y2="${H-b}" stroke="var(--ink)" stroke-width="1"/><line x1="0" y1="14" x2="${W}" y2="14" stroke="var(--line)" stroke-dasharray="2 3"/><text x="0" y="10">${esc(eur(max))}</text>`;
+  for(let i=0;i<12;i++){const x=4+i*bw;
+    g+=`<rect x="${x+2}" y="${H-b-sc(ing[i])}" width="${bw/2-3}" height="${sc(ing[i])}" fill="var(--accent)"/><rect x="${x+bw/2}" y="${H-b-sc(gas[i])}" width="${bw/2-3}" height="${sc(gas[i])}" fill="var(--amber)"/><text x="${x+bw/2}" y="${H-7}" text-anchor="middle">${"EFMAMJJASOND"[i]}</text>`}
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ingresos y gastos por mes">${g}</svg>`;
+}
+function estadoPrecio(p,lo,hi){if(!p)return "";if(p<lo)return `<span class="pill warn">${Math.round((lo-p)/lo*100)} % por debajo</span>`;if(p>hi)return '<span class="pill">Por encima</span>';return '<span class="pill good">En rango</span>'}
+function vCasa(){
+  const anios=aniosCasa();if(anio==null||!anios.includes(anio)){anio=anios.find(a=>S.casa.mov.some(m=>+m.f.slice(0,4)===a))||anios[0]}
+  const mv=S.casa.mov.filter(m=>+m.f.slice(0,4)===anio).sort((a,b)=>b.f.localeCompare(a.f));
+  const ing=Array(12).fill(0),gas=Array(12).fill(0);let noches=0;const cats={};
+  mv.forEach(m=>{const i=+m.f.slice(5,7)-1;if(m.t==="ing"){ing[i]+=m.imp;noches+=m.noches||0}else{gas[i]+=m.imp;cats[m.cat||"Otros"]=(cats[m.cat||"Otros"]||0)+m.imp}});
+  const tI=ing.reduce((a,b)=>a+b,0),tG=gas.reduce((a,b)=>a+b,0),neto=tI-tG;
+  const hayEj=S.casa.mov.some(m=>m.ej);
+  const pr=S.casa.precios,ag=pr.agosto||280;
+  const catL=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  return `
+  <header class="stack"><span class="lab">Palmones</span><h1>Chalet en <em>Bahía de Algeciras</em></h1></header>
+  ${hayEj?`<div class="note warn stack"><p class="small"><b>Las cifras marcadas como ejemplo son inventadas</b>, para que veas cómo queda. Bórralas y apunta las tuyas.</p><div><button class="btn sm" data-a="borra-ej">Borrar los ejemplos</button></div></div>`:""}
+
+  <section class="sec">
+    <div class="sechead"><h2>Resultado</h2><div class="chips">${anios.map(a=>`<button class="chip" data-a="anio" data-y="${a}" aria-pressed="${a===anio}">${a}</button>`).join("")}</div></div>
+    <div class="kpis">
+      <div><div class="lab">Ingresos</div><div class="v">${eur(tI)}</div></div>
+      <div><div class="lab">Gastos</div><div class="v">${eur(tG)}</div></div>
+      <div><div class="lab">Resultado neto</div><div class="v ${neto>=0?"pos":"neg"}">${eur(neto)}</div></div>
+      <div><div class="lab">Margen</div><div class="v">${tI?Math.round(neto/tI*100):0} %</div></div>
+      <div><div class="lab">Noches alquiladas</div><div class="v">${noches}</div></div>
+      <div><div class="lab">Precio medio / noche</div><div class="v">${noches?eur(tI/noches):"—"}</div></div>
+    </div>
+    <div class="card stack">${grafico(ing,gas)}
+      <div class="row small"><span><i style="display:inline-block;width:10px;height:10px;background:var(--accent)"></i> Ingresos</span><span><i style="display:inline-block;width:10px;height:10px;background:var(--amber)"></i> Gastos</span></div></div>
+    ${catL.length?`<div class="scroll"><table><thead><tr><th>Gasto por concepto</th><th class="r">Importe</th><th class="r">% ingresos</th></tr></thead><tbody>${catL.map(c=>`<tr><td>${esc(c[0])}</td><td class="r num">${eur(c[1])}</td><td class="r num">${tI?Math.round(c[1]/tI*100):0} %</td></tr>`).join("")}</tbody></table></div>`:""}
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>Apuntar en dos toques</h2></div>
+    ${Object.keys(S.casa.ult).length?`<div class="stack"><span class="lab">Gasto de hoy, con el último importe</span><div class="chips">${Object.entries(S.casa.ult).map(u=>`<button class="chip" data-a="gasto-rapido" data-c="${esc(u[0])}">${esc(u[0])} · ${eur(u[1])}</button>`).join("")}</div></div>`:""}
+    <div class="seg" role="group" aria-label="Tipo de movimiento"><button data-a="tipo" data-t="ing" aria-pressed="${tipoMov==="ing"}">Ingreso</button><button data-a="tipo" data-t="gas" aria-pressed="${tipoMov==="gas"}">Gasto</button></div>
+    <div class="form">
+      <div class="f"><label class="lab" for="mv-f">Fecha</label><input id="mv-f" type="date" value="${ymd(new Date())}"></div>
+      <div class="f"><label class="lab" for="mv-imp">Importe en €</label><input id="mv-imp" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></div>
+      ${tipoMov==="ing"?`<div class="f"><label class="lab" for="mv-noches">Noches</label><select id="mv-noches">${[2,3,4,5,7,10,14,21].map(n=>`<option ${n===7?"selected":""}>${n}</option>`).join("")}</select></div>
+      <div class="f"><label class="lab" for="mv-canal">Canal</label><select id="mv-canal"><option>Airbnb</option><option>Booking</option><option>Directo</option></select></div>`
+      :`<div class="f full"><label class="lab" for="mv-cat">Concepto</label><select id="mv-cat">${CAT_GASTO.map(c=>`<option>${c}</option>`).join("")}</select></div>`}
+      <div class="f full"><label class="lab" for="mv-con">Nota</label><input id="mv-con" type="text" maxlength="80" placeholder="${tipoMov==="ing"?"Familia de Madrid, primera quincena":"Fontanero, factura 214"}"></div>
+      ${tipoMov==="ing"?'<p class="small muted full" style="grid-column:1/-1">El importe sale solo de las noches y de tu tarifa de temporada. Cámbialo si cobraste otra cosa.</p>':""}
+      <div class="f full"><button class="btn pri" data-a="mv-add">Guardar ${tipoMov==="ing"?"ingreso":"gasto"}</button></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>Movimientos de ${anio}</h2><span class="lab">${mv.length}</span></div>
+    ${mv.length?`<div class="scroll"><table><thead><tr><th>Fecha</th><th>Detalle</th><th class="r">Importe</th><th></th></tr></thead><tbody>${mv.map(m=>`<tr>
+      <td class="num">${m.f.slice(8)}/${m.f.slice(5,7)}</td>
+      <td>${esc(m.t==="ing"?(m.canal||"Ingreso")+(m.noches?" · "+m.noches+" noches":""):m.cat||"Gasto")}${m.concepto?`<br><span class="small muted">${esc(m.concepto)}</span>`:""}${m.ej?' <span class="pill warn">Ejemplo</span>':""}</td>
+      <td class="r num" style="color:var(--${m.t==="ing"?"good":"bad"})">${m.t==="ing"?"+":"−"}${eur(m.imp)}</td>
+      <td class="r"><button class="btn sm ghost" data-a="mv-del" data-id="${esc(m.id)}" aria-label="Borrar movimiento">Borrar</button></td></tr>`).join("")}</tbody></table></div>`:'<p class="muted">Todavía no hay movimientos este año.</p>'}
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>Qué precio poner</h2><span class="lab">€ por noche</span></div>
+    <p class="small muted">Rangos orientativos para un chalet entero familiar a pie de playa en Palmones. Escribe tu tarifa y verás si te quedas corto.</p>
+    <div class="scroll"><table><thead><tr><th>Temporada</th><th class="r">Mercado</th><th class="r">Tu tarifa</th></tr></thead><tbody>${TEMPORADAS.map(t=>`<tr>
+      <td><b>${t[1]}</b><br><span class="small muted">${t[4]}</span></td>
+      <td class="r num" style="white-space:nowrap">${t[2]}–${t[3]}</td>
+      <td class="r"><input class="price" id="pr-${t[0]}" data-pr="${t[0]}" type="number" inputmode="numeric" min="0" step="5" value="${pr[t[0]]||""}" aria-label="Tu tarifa en ${t[1]}"><div style="margin-top:6px">${estadoPrecio(pr[t[0]],t[2],t[3])}</div></td></tr>`).join("")}</tbody></table></div>
+
+    <div class="card stack">
+      <div class="spread"><h3>Cuánto puede dar agosto</h3><span class="lab">Simulador</span></div>
+      <div class="form">
+        <div class="f"><label class="lab" for="ag-p">Precio por noche</label><input id="ag-p" type="number" inputmode="numeric" min="0" step="5" value="${ag}"></div>
+        <div class="f"><label class="lab" for="ag-c">Comisión %</label><input id="ag-c" type="number" inputmode="numeric" min="0" max="40" step="1" value="15"></div>
+        <div class="f full"><label class="lab" for="ag-o">Ocupación: <span id="ag-ol">87</span> %</label><input id="ag-o" type="range" min="40" max="100" step="1" value="87" style="padding:0"></div>
+      </div>
+      <div class="kpis" id="ag-out"></div>
+    </div>
+
+    <div class="stack">
+      <h3>Para sacarle más a agosto</h3>
+      <ul class="plain small">
+        <li>Abre el calendario de agosto en enero. Las familias que reservan pronto son las que menos regatean.</li>
+        <li>Estancia mínima de siete noches y entradas en sábado: evita huecos sueltos de dos días que nadie llena.</li>
+        <li>No bajes el precio antes del 15 de junio. Si a esa fecha queda una semana libre, entonces sí: un 10 %.</li>
+        <li>La primera quincena se llena antes que la segunda. Pon la segunda unos 15 € por debajo desde el principio.</li>
+        <li>Cobra la limpieza aparte en vez de subir la noche: el precio visible en el buscador es el que compite.</li>
+        <li>Con solo unos quince alojamientos activos en el municipio, en agosto mandas tú. Sube 10 € cada vez que se reserve una semana.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2>Casas parecidas</h2></div>
+    <div class="note small stack">
+      <p><b>Referencias del mercado</b>, consultadas en diciembre de 2026:</p>
+      <ul class="plain">
+        <li>Tarifa media anual en Los Barrios: entre 170 y 185 € por noche, con una ocupación media del 45 al 47 % (AirDNA).</li>
+        <li>Chalets en Palmones: de unos 175 a 290 € por noche según fechas (Expedia).</li>
+        <li>En la zona, el mes más caro casi dobla al más barato (Kayak).</li>
+      </ul>
+      <p>Son medias públicas, no precios de agosto de cada casa. Para afinar, mira tres o cuatro anuncios con tus mismas fechas y apúntalos abajo.</p>
+    </div>
+    <div class="links">
+      <a href="https://www.airbnb.es/s/Palmones--Los-Barrios/homes" target="_blank" rel="noopener"><span class="lab">Buscar en</span><span>Airbnb · Palmones</span></a>
+      <a href="https://www.booking.com/searchresults.es.html?ss=Palmones" target="_blank" rel="noopener"><span class="lab">Buscar en</span><span>Booking · Palmones</span></a>
+    </div>
+    ${S.casa.comps.length?`<div class="scroll"><table><thead><tr><th>Casa</th><th class="r">Plazas</th><th class="r">€/noche</th><th></th></tr></thead><tbody>${S.casa.comps.map(c=>`<tr><td>${esc(c.n)}</td><td class="r num">${c.pl||"—"}</td><td class="r num">${eur(c.p)}</td><td class="r"><button class="btn sm ghost" data-a="comp-del" data-id="${esc(c.id)}">Borrar</button></td></tr>`).join("")}
+      <tr><td><b>Media de tus comparables</b></td><td></td><td class="r num"><b>${eur(S.casa.comps.reduce((a,c)=>a+c.p,0)/S.casa.comps.length)}</b></td><td></td></tr></tbody></table></div>`:""}
+    <details><summary>Añadir una casa comparable</summary><div class="in"><div class="form">
+      <div class="f full"><label class="lab" for="cp-n">Casa comparable</label><input id="cp-n" type="text" maxlength="60" placeholder="Chalet con piscina, calle Almadraba"></div>
+      <div class="f"><label class="lab" for="cp-pl">Plazas</label><input id="cp-pl" type="number" inputmode="numeric" min="1" step="1" placeholder="6"></div>
+      <div class="f"><label class="lab" for="cp-p">€ por noche en agosto</label><input id="cp-p" type="number" inputmode="numeric" min="0" step="5" placeholder="270"></div>
+      <div class="f full"><button class="btn" data-a="comp-add">Añadir comparable</button></div>
+    </div></div></details>
+  </section>
+
+  <details><summary>Copia de seguridad</summary><div class="in">
+    <p class="small muted">Los datos se guardan en este teléfono. Copia el respaldo de vez en cuando y pégalo en una nota o envíatelo por correo.</p>
+    <div class="row"><button class="btn" data-a="backup">Copiar todos mis datos</button></div>
+    <div class="f"><label class="lab" for="rest">Recuperar desde una copia</label><textarea id="rest" placeholder="Pega aquí el texto de la copia"></textarea></div>
+    <div class="row"><button class="btn ghost" data-a="restore">Recuperar</button></div>
+  </div></details>`;
+}
+function tarifa(f){const m=+f.slice(5,7),key=m>=11||m<=2?"baja":m===7?"julio":m===8?"agosto":m===6||m===9?"alta":"media",T=TEMPORADAS.find(t=>t[0]===key);return S.casa.precios[key]||Math.round((T[2]+T[3])/10)*5}
+let tocado=false;
+function calcMov(){const n=$("mv-noches"),f=$("mv-f"),i=$("mv-imp");if(!n||!f||!i||tocado||!f.value)return;i.value=(+n.value)*tarifa(f.value)}
+function simAgosto(){
+  const p=+($("ag-p")||{}).value||0,c=+($("ag-c")||{}).value||0,o=+($("ag-o")||{}).value||0,out=$("ag-out");if(!out)return;
+  $("ag-ol").textContent=o;const n=Math.round(31*o/100),bruto=n*p,com=bruto*c/100;
+  out.innerHTML=`<div><div class="lab">Noches</div><div class="v">${n} de 31</div></div><div><div class="lab">Bruto</div><div class="v">${eur(bruto)}</div></div><div><div class="lab">Comisión</div><div class="v">−${eur(com)}</div></div><div><div class="lab">Te queda</div><div class="v pos">${eur(bruto-com)}</div></div>`;
+}
+
+const VISTAS={hoy:vHoy,ajustes:vAjustes,agenda:vAgenda,planes:vPlanes,activo:vActivo,series:vSeries,casa:vCasa};
+function render(keep){
+  const y=window.scrollY;
+  $("view").classList.toggle("enter",!keep);$("view").innerHTML=VISTAS[tab]();nav();
+  if(tab==="casa"){simAgosto();tocado=false;calcMov()}
+  if(keep)window.scrollTo(0,y);else window.scrollTo(0,0);
+}
+function ruta(){const h=location.hash.replace("#","");const n=VISTAS[h]?h:"hoy";const cambia=n!==tab;tab=n;render(!cambia)}
+
+/* ============ Acciones ============ */
+const pide=new Map();
+function confirma(btn,fn){ // segundo toque para borrar
+  if(pide.get(btn.dataset.a+btn.dataset.id)){pide.clear();fn();return}
+  pide.clear();pide.set(btn.dataset.a+btn.dataset.id,1);btn.textContent="¿Seguro?";btn.classList.remove("ghost");
+  setTimeout(()=>{pide.clear();if(btn.isConnected){btn.textContent="Borrar";btn.classList.add("ghost")}},3000);
+}
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-a]");if(!b)return;
+  const a=b.dataset.a,hoy=new Date(),k=ymd(hoy);let r=true;
+  switch(a){
+    case "check":{const it=planDe(hoy).find(p=>p[4].key==b.dataset.i);if(it)marca(it,k);break}
+    case "otra":{const sw=S.swap[k]||(S.swap[k]={});sw[b.dataset.i]=(sw[b.dataset.i]||0)+1;Object.keys(S.swap).filter(x=>x!==k).forEach(x=>delete S.swap[x]);break}
+    case "quiz":{if(S.quiz[k]!=null){r=false;break}const q=QUIZ[diaAnio(hoy)%QUIZ.length];S.quiz[k]=+b.dataset.i;
+      if(+b.dataset.i===q[2]){S.pts+=10;toast("Correcto. +10 puntos")}else toast("Esta vez no. Mañana hay otro.");
+      Object.keys(S.quiz).sort().slice(0,-30).forEach(x=>delete S.quiz[x]);break}
+    case "sorpresa":{const c=PLANES.filter(p=>!S.done[p.id]&&p.id!==sorpresa);if(c.length){sorpresa=c[Math.floor(Math.random()*c.length)].id;filtro="todo";save();render(false);r=false}break}
+    case "pal":S.cfg.pal=b.dataset.p;S.cfg.color="";aplicaTema();break;
+    case "color-off":S.cfg.color="";aplicaTema();break;
+    case "meta":S.cfg.meta=+b.dataset.n;break;
+    case "mio-add":{const t=$("mio-t").value.trim();if(!t){toast("Escribe qué quieres añadir");r=false;break}(S.mios[k]||(S.mios[k]=[])).push({id:id(),h:$("mio-h").value,t});
+      Object.keys(S.mios).sort().slice(0,-60).forEach(x=>delete S.mios[x]);toast("Añadido al plan de hoy");break}
+    case "mio-del":S.mios[k]=(S.mios[k]||[]).filter(m=>m.id!==b.dataset.id);if(S.checks[k])delete S.checks[k]["m"+b.dataset.id];break;
+    case "mas-ideas":recN++;r=false;render(true);break;
+    case "ag-modo":agModo=b.dataset.m;break;
+    case "ag-nav":if(agModo==="semana")agSem+=+b.dataset.n;else agMes+=+b.dataset.n;break;
+    case "dia":agDia=b.dataset.k;break;
+    case "paseo":S.km.push({f:k,km:3});S.pts+=10;toast("Paseo apuntado. +10 puntos");break;
+    case "gasto-rapido":{const c=b.dataset.c,imp=S.casa.ult[c];if(!imp){r=false;break}S.casa.mov.push({id:id(),t:"gas",f:k,imp,concepto:"",cat:c,noches:0,canal:""});anio=+k.slice(0,4);toast(c+": "+eur(imp)+" apuntados");break}
+    case "otro-chiste":S.chiste++;break;
+    case "otro-dato":S.dato++;break;
+    case "copiar-chiste":copiar(CHISTES[(diaAnio(hoy)+S.chiste)%CHISTES.length],"Chiste copiado");r=false;break;
+    case "copiar-dato":copiar("¿Sabías que…? "+DATOS[(diaAnio(hoy)*7+S.dato)%DATOS.length][1],"Dato copiado");r=false;break;
+    case "news":titulares();r=false;break;
+    case "filtro":filtro=b.dataset.f;break;
+    case "done":{const on=!S.done[b.dataset.id],pid=b.dataset.id,pp=PLANES.find(p=>p.id===pid),v=pp.c==="sendero"?40:20;
+      if(on){hazPlan(pid,true,k);S.pts+=v;toast("Apuntado. +"+v+" puntos")}else{const f=S.done[pid];hazPlan(pid,false,f);S.pts=Math.max(0,S.pts-v)}break}
+    case "gym":{const it=planDe(hoy).find(p=>p[4].k==="gym");if(it&&!!(S.checks[k]||{})[it[4].key]===!!S.gym[k]){marca(it,k);break}
+      if(S.gym[k]){delete S.gym[k];S.pts=Math.max(0,S.pts-30)}else{S.gym[k]=1;S.pts+=30;toast("Sesión apuntada. +30 puntos")}break}
+    case "km-del":S.km.pop();break;
+    case "jardin":{const jk=hoy.getFullYear()+"-"+hoy.getMonth(),j=S.jardin[jk]||(S.jardin[jk]={});j[b.dataset.i]=!j[b.dataset.i];break}
+    case "fserie":fSerie=b.dataset.f;break;
+    case "serie":S.series[b.dataset.id]=b.dataset.e;if(b.dataset.e==="pend")delete S.series[b.dataset.id];break;
+    case "serie-add":{const n=$("serie-n").value.trim();if(!n){toast("Escribe el título");r=false;break}S.mias.push({id:"m"+id(),n});toast("Añadida a pendientes");break}
+    case "serie-del":S.mias=S.mias.filter(s=>s.id!==b.dataset.id);delete S.series[b.dataset.id];break;
+    case "anio":anio=+b.dataset.y;break;
+    case "tipo":tipoMov=b.dataset.t;break;
+    case "borra-ej":S.casa.mov=S.casa.mov.filter(m=>!m.ej);toast("Ejemplos borrados");break;
+    case "mv-add":{const imp=parseFloat(String($("mv-imp").value).replace(",",".")),f=$("mv-f").value;
+      if(!f||!(imp>0)){toast("Faltan la fecha o el importe");r=false;break}
+      S.casa.mov.push({id:id(),t:tipoMov,f,imp:Math.round(imp*100)/100,concepto:$("mv-con").value.trim(),
+        cat:tipoMov==="gas"?$("mv-cat").value:"",noches:tipoMov==="ing"?Math.max(0,parseInt($("mv-noches").value)||0):0,canal:tipoMov==="ing"?$("mv-canal").value:""});
+      if(tipoMov==="gas")S.casa.ult[$("mv-cat").value]=Math.round(imp*100)/100;
+      anio=+f.slice(0,4);toast(tipoMov==="ing"?"Ingreso guardado":"Gasto guardado");break}
+    case "mv-del":r=false;confirma(b,()=>{S.casa.mov=S.casa.mov.filter(m=>m.id!==b.dataset.id);save();render(true)});break;
+    case "comp-add":{const n=$("cp-n").value.trim(),p=parseFloat($("cp-p").value);if(!n||!(p>0)){toast("Faltan el nombre o el precio");r=false;break}
+      S.casa.comps.push({id:id(),n,p,pl:parseInt($("cp-pl").value)||0});break}
+    case "comp-del":r=false;confirma(b,()=>{S.casa.comps=S.casa.comps.filter(c=>c.id!==b.dataset.id);save();render(true)});break;
+    case "backup":copiar(JSON.stringify(S),"Copia en el portapapeles. Pégala en una nota.");r=false;break;
+    case "restore":{try{const o=JSON.parse($("rest").value);if(!o||o.v!==1||!o.casa)throw 0;S=Object.assign(nuevo(),o);S.cfg=Object.assign(nuevo().cfg,o.cfg||{});aplicaTema();toast("Datos recuperados")}catch(e){toast("Ese texto no es una copia válida");r=false}break}
+    default:r=false;
+  }
+  if(r){save();render(true)}
+});
+document.addEventListener("change",ev=>{const t=ev.target;
+  if(t.id==="cfg-nombre"){S.cfg.nombre=t.value.trim()||"Tomás";save();return}
+  if(t.id==="cfg-frase"){S.cfg.frase=t.value.trim();save();return}
+  if(t.id==="cfg-color"){save();render(true);return}if(t.dataset&&t.dataset.pr){const v=parseFloat(t.value);if(v>0)S.casa.precios[t.dataset.pr]=v;else delete S.casa.precios[t.dataset.pr];save();render(true)}});
+document.addEventListener("input",ev=>{const i=ev.target.id||"";if(i==="cfg-color"){S.cfg.color=ev.target.value;aplicaTema()}if(/^ag-/.test(i))simAgosto();if(i==="mv-imp")tocado=true;if(i==="mv-f"||i==="mv-noches")calcMov()});
+window.addEventListener("hashchange",ruta);
+
+/* ============ Titulares del día (solo si quien la abre tiene Claude) ============ */
+async function titulares(){
+  if(!sampleFn||cargando)return;cargando=true;render(true);
+  try{
+    const lim=await sampleFn.limits();
+    if(!lim||!lim.webSearch){toast("La búsqueda no está disponible aquí. Usa los enlaces a la prensa.");return}
+    const d=new Date(),fecha=d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear();
+    const r=await sampleFn("Hoy es "+fecha+". Busca en la web las noticias más importantes de hoy y responde SOLO con un array JSON de 8 objetos, dos por cada sección: \"Economía internacional\", \"Economía nacional\" (España), \"Deporte\" y \"Política\" (España). Cada objeto: {\"seccion\",\"titular\",\"resumen\" (máximo 25 palabras, en español),\"fuente\" (nombre del medio),\"url\"}. Prioriza medios de referencia. Sin texto fuera del JSON.",{webSearch:true});
+    const m=String(r.text||"").match(/\[[\s\S]*\]/);const items=m?JSON.parse(m[0]):[];
+    if(!Array.isArray(items)||!items.length)throw 0;
+    S.news={f:ymd(d),items:items.slice(0,8).map(n=>({seccion:String(n.seccion||""),titular:String(n.titular||""),resumen:String(n.resumen||""),fuente:String(n.fuente||""),url:String(n.url||"")}))};save();
+  }catch(e){toast(e&&e.code==="rate_limited"?"Demasiadas búsquedas seguidas. Prueba en un rato.":"No se han podido cargar. Usa los enlaces a la prensa.");if(e&&e.code==="not_granted")sampleFn=null}
+  finally{cargando=false;if(tab==="hoy")render(true)}
+}
+
+/* ============ Arranque ============ */
+function borradores(){const o={};document.querySelectorAll("#view input[id],#view select[id],#view textarea[id]").forEach(e=>{if(e.id!=="rest"&&e.value)o[e.id]=e.value});return o}
+function start(d){
+  d=d||{};if(d.tab&&VISTAS[d.tab]&&!location.hash)tab=d.tab;
+  if(d.tipo)tipoMov=d.tipo;
+  const h=location.hash.replace("#","");if(VISTAS[h])tab=h;
+  render(false);
+  if(d.campos)Object.keys(d.campos).forEach(i=>{const e=$(i);if(e)e.value=d.campos[i]});
+  try{window.claude&&window.claude.use&&window.claude.use("sample").then(s=>{if(s){sampleFn=s;if(tab==="hoy")render(true)}},()=>{})}catch(e){}
+  setInterval(()=>{if(tab==="hoy"&&!document.hidden&&!document.activeElement.matches("input,textarea,select"))render(true)},60000);
+}
+try{window.claude?.hot?.snapshot?.(()=>({tab,tipo:tipoMov,campos:borradores()}))}catch(e){}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
